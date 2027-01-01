@@ -153,6 +153,7 @@ function transition(back){
  }
 }
 route(true)
+window.dispatchEvent(new Event('portfolio-ready'))
 
 // A late font swap can change the combined height of the project summaries.
 if(location.hash.startsWith('#cover-')||['#why','#explorations','#graphics','#services','#kind-words','#dream-teams','#play','#encore'].includes(location.hash)){
