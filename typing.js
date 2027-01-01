@@ -20,7 +20,7 @@ export function setupGame(panel,reduced){
  const ring=panel.querySelector('.typeRing')
  const canvas=panel.querySelector('canvas')
  let deck=words.slice(0,5),round=0,index=0,state='ready',machine,sound
- const limit=20000
+ const limit=10000
  let remaining=limit,deadline=0,tick
  const finished=()=>state==='won'||state==='lost'||state==='timeout'
  function displayTime(){

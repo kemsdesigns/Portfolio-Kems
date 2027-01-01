@@ -1,8 +1,8 @@
 import {divider} from './divider.js?v=loops1'
-import {closing,setupClosing} from './closing.js?v=phone2'
+import {closing,setupClosing} from './closing.js?v=clean1'
 import {setupSections} from './sections.js?v=loop11'
-import {setupGallery} from './gallery.js?v=web2'
-import {interlude,setupReading,setupServiceDrop} from './interlude.js?v=loop11'
+import {setupGallery} from './gallery.js?v=clean1'
+import {interlude,setupReading} from './interlude.js?v=clean1'
 import {encore} from './encore.js?v=loop11'
 import {companyLink} from './about.js?v=phone2'
 import {render,projects,stories,disposeChapters} from './pages.js?v=phone2'
@@ -81,7 +81,6 @@ const refreshEncore=encore($('#after'),reduced,split)
 setupCoverMotion(landing)
 const sounds=interactions(landing,box,reduced)
 setupReading($('#why'),reduced,sounds)
-setupServiceDrop($('#services'),reduced,sounds)
 const selectGallery=setupGallery($('#explorations'),reduced)
 setupClosing(landing,reduced)
 const sections=setupSections(landing,split)

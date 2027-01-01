@@ -49,7 +49,6 @@
 @media(pointer:coarse),(max-width:720px){
  :is(.scatter,.dropSlot) .decal{filter:none}
 }
-.serviceFinish .replayDrop{bottom:0;height:64px}
 
 /* Only the stickers themselves capture a drag. Empty line space replays the drop. */
 :is(.scatter,.dropSlot) .decal.loose{pointer-events:all;cursor:grab;touch-action:none;user-select:none}

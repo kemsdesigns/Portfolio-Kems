@@ -1,6 +1,6 @@
 import {playSample} from './sound.js?v=phone2'
 import {decal,print} from './stickers.js?v=explore1'
-import {setupGame} from './typing.js?v=phone2'
+import {setupGame} from './typing.js?v=clean1'
 
 // Each mark goes through the same die-cut, bevel and halftone as the hero.
 const disc='M62 10a48 48 0 1 0 .01 0Z'

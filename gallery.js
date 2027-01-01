@@ -1,12 +1,8 @@
 import {gridImage,prepareImages} from './grid-media.js?v=web2'
 import {divider} from './divider.js?v=loops1'
 import {posterRow,setupPosters} from './poster-row.js?v=phone2'
-import {artwork} from './gallery-data.js?v=web1'
-import {decal,inlineStickers} from './stickers.js?v=explore1'
-import {drops} from './drop-art.js'
-
-// Each SVG needs its own local IDs for the halftone, clip path and bevel.
-const serviceStickers=[...drops,...inlineStickers].map(svg=>svg.replaceAll('decal-','decal-service-')).join('')
+import {artwork} from './gallery-data.js?v=clean1'
+import {decal} from './stickers.js?v=explore1'
 
 const projects=artwork.filter(({posted})=>posted>='2025-07-01')
 const graphics=projects.filter(p=>p.category==='Graphics')
@@ -21,10 +17,10 @@ export function gallery(icon){
    </div>
   </div>
   <div class="collection">
+   <div class="artGrid"></div>
    <div class="galleryDock" role="group" aria-label="Filter explorations">
     ${categories.map(name=>`<button aria-pressed="${name==='All'}">${name}</button>`).join('')}
    </div>
-   <div class="artGrid"></div>
   </div>
   ${divider('exploreLine')}
   ${posterRow(icon,graphics)}
@@ -46,11 +42,7 @@ export function gallery(icon){
   <p>${decal('petal','collab')}<span><strong>Visual design.</strong> I turn a product demo or a launch brief into landing pages, illustrations and campaign graphics.</span></p>
   <a class="pill dark" href="#/contact">Tell me about your project ${icon('arrow')}</a>
  </section>
- <div class="serviceFinish">
-  <div class="scatter" aria-hidden="true">${serviceStickers}</div>
-  ${divider('serviceLine')}
-  <button class="replayDrop" aria-label="Replay the service stickers" hidden></button>
- </div>`
+ ${divider('serviceLine')}`
 }
 
 export function setupGallery(section,reduced){
@@ -190,7 +182,7 @@ export function setupGallery(section,reduced){
    grid.append(button)
   }
   stopImages=prepareImages(grid)
-  if(reset)dock.parentElement.scrollIntoView({block:'start',behavior:'instant'})
+  if(reset)grid.scrollIntoView({block:'start',behavior:'instant'})
  }
  function open(list,index,image){
   album=list
