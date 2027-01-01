@@ -1,2 +1,4 @@
 .playwright-cli/
 .vercel/
+dist/
+scripts/node_modules/

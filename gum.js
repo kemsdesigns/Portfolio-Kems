@@ -35,7 +35,8 @@ import {prepareSound,playSample} from './sound.js?v=phone2'
  document.body.prepend(screen)
  const duration=1150
  const timeout=setTimeout(remove,duration+500)
- let frame,ending=false,started,hit=0,nextHit=0
+ const started=performance.now()
+ let frame,backup,ending=false,hit=0,nextHit=0
  const pieces=[]
  const first=new Image()
  first.src=firstTexture()
@@ -59,9 +60,13 @@ import {prepareSound,playSample} from './sound.js?v=phone2'
   playHit(size,reduced.matches ? .025 : .14,hit===1)
   nextHit=elapsed+52+(hit%3)*4
  }
+ function stopFrame(){
+  cancelAnimationFrame(frame)
+  clearTimeout(backup)
+ }
  function remove(){
   clearTimeout(timeout)
-  cancelAnimationFrame(frame)
+  stopFrame()
   events.abort()
   screen.remove()
  }
@@ -69,17 +74,19 @@ import {prepareSound,playSample} from './sound.js?v=phone2'
   if(ending){remove();return}
   playHit(26,0)
   ending=true
-  cancelAnimationFrame(frame)
+  stopFrame()
   screen.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}).onfinish=remove
  }
- function tick(now){
-  started??=now
-  const elapsed=now-started
+ function tick(){
+  stopFrame()
+  const elapsed=performance.now()-started
   const progress=Math.min(1,elapsed/duration)
   number.textContent=Math.floor(progress*100)
   if(elapsed>=nextHit&&hit<hits.length&&progress<.93)splat(elapsed)
   if(progress<1){
    frame=requestAnimationFrame(tick)
+   // WebKit can defer animation frames while the document is loading.
+   backup=setTimeout(tick,80)
    return
   }
   ending=true
@@ -106,7 +113,7 @@ import {prepareSound,playSample} from './sound.js?v=phone2'
  window.addEventListener('pagehide',remove,options)
  screen.addEventListener('wheel',skip,{passive:true,...options})
  reduced.addEventListener('change',remove,options)
- frame=requestAnimationFrame(tick)
+ tick()
 })()
 
 // Mono 24 kHz PCM from assets/gum-splat.wav, packed with the intro to avoid

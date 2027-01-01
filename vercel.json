@@ -1,3 +1,4 @@
 {
-  "outputDirectory": "."
+  "buildCommand": "npm ci --prefix scripts --no-audit --no-fund && node scripts/build.mjs",
+  "outputDirectory": "dist"
 }

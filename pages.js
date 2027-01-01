@@ -3,7 +3,8 @@ import {about} from './about.js?v=phone2'
 import {contact,setupContact} from './contact.js?v=media1'
 import {rallyGallery,connectRally} from './rally.js'
 import {campaign,showGraphic} from './nexa.js?v=nexa16'
-export const stories=await fetch('stories.json?v=press7',{cache:'no-cache'}).then(r=>r.json())
+import stories from './stories.json' with {type:'json'}
+export {stories}
 export const projects={
  'experience-os':['ExperienceOS','Event operations, exhibitions and ticketing · Gopaddi','gopaddi/organiser'],
  'unified-workspace':['Unified Workspace','People, projects and planning · Gopaddi','gopaddi/workspace'],
