@@ -2,6 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+if(location.hash==='#encore'){
+ const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches
+ for(const asset of quiet?['still']:['atlas','still']){
+  const link=document.createElement('link')
+  link.rel='preload'
+  link.as='image'
+  link.fetchPriority='high'
+  link.href='assets/tunnel-'+asset+'.webp'
+  document.head.append(link)
+ }
+}
+</script>
 <title>Kems Designs — Esther Omosehin Oluwakemi</title>
 <meta name="description" content="Esther Omosehin Oluwakemi, product designer and design engineer. Explore selected work and ask about Esther.">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon-portrait.png?v=gum1">

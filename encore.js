@@ -66,6 +66,7 @@ export function encore(stage,reduce){
  async function init(){
   // Pack all 36 designs in one 2048px WebP with six 341px tiles per row.
   const atlas=new Image()
+  atlas.fetchPriority='high'
   atlas.src='assets/tunnel-atlas.webp'
   await atlas.decode()
   const gl=canvas.getContext('webgl',{antialias:false,alpha:false})
