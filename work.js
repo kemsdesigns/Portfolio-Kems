@@ -2,7 +2,7 @@ import {decal} from './stickers.js?v=explore1'
 // Pair each dashboard with a supporting task from the same product.
 const covers={
  'experience-os':{
-  phone:'mobile/event-sales.png', main:'gopaddi/event-workspace.png',
+  phone:'mobile/event-sales-cover.jpg', main:'gopaddi/event-workspace-cover.jpg',
   accents:['admit', 'petal'], palette:['#a998fc','#ffe3f4','#fa97c7']
  },
  'unified-workspace':{
@@ -51,10 +51,10 @@ const covers={
  }
 }
 
-function projectCover(id){
+function projectCover(id,first){
  const {phone,main,screens,accents,palette,layout='desktop'}=covers[id]
  const theme=palette.map((color,i)=>'--tone'+i+':'+color).join(';')
- const picture=name=>`<img src="assets/${name.includes('.')?name:name+'.webp'}" alt="" decoding="async">`
+ const picture=name=>`<img src="assets/${name.includes('.')?name:name+'.webp'}" alt="" loading="${first?'eager':'lazy'}" decoding="async">`
  const art=screens
   ?screens.map(src=>`<div class="coverScreen device">${picture(src)}</div>`).join('')
   :`<div class="coverScreen handset"><div class="glass">${picture(phone)}</div></div>
@@ -87,10 +87,10 @@ export function setupCoverMotion(root){
 }
 
 export function projectStrip(projects,stories,icon){
- const items=Object.entries(projects).map(([id,[title,category]])=>{
+ const items=Object.entries(projects).map(([id,[title,category]],i)=>{
   return `<article class="projectSlide">
    <a href="#/work/${id}" aria-label="Read ${title} case study">
-    ${projectCover(id)}
+    ${projectCover(id,i===0)}
     <h2 aria-label="${title}"><span class="wordmark" aria-hidden="true"><span>${title}</span><span class="signature">${title}</span></span> ${icon('arrow')}</h2>
    </a>
    <p>${stories[id]?.summary||category}</p>

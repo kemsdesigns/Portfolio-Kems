@@ -65,7 +65,7 @@
   new Promise(resolve=>window.addEventListener('portfolio-ready',resolve,options)),
   document.fonts.load('500 24px Aeonik'),
   document.fonts.load('400 16px Aeonik'),
-  ...['blossom.svg','assets/kemi-matte.png','assets/kemi.jpeg'].map(src=>{
+  ...['blossom.svg','assets/kemi-matte-small.png','assets/kemi-small.jpeg'].map(src=>{
    const image=new Image()
    image.src=src
    return image.decode()

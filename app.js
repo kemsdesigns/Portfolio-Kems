@@ -15,7 +15,7 @@ const sectionLinks=[...document.querySelectorAll('nav a,.contact')]
 import {stickers} from './stickers.js?v=explore1'
 import {splitView} from './split.js?v=touch4'
 import {setupChat} from './ask.js?v=touch4'
-import {projectStrip,setupCoverMotion} from './work.js?v=press7'
+import {projectStrip,setupCoverMotion} from './work.js?v=touch5'
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 // Retry interrupted local or network transfers without blocking the rest of the page.
@@ -39,7 +39,7 @@ landing.innerHTML=`
    <path fill="#ffafcd" d="M0 -8 Q58 1 100 -26 V-18 Q58 2 0 -4Z"/>
   </svg>
   <img class="pullMark" src="blossom.svg" alt="">
-  <button class="snapshot" aria-label="Drag my photo or click to enlarge"><i class="portraitPrint"><img draggable="false" src="assets/kemi.jpeg" alt="Esther Omosehin Oluwakemi"></i>
+  <button class="snapshot" aria-label="Drag my photo or click to enlarge"><i class="portraitPrint"><img draggable="false" src="assets/kemi-small.jpeg" alt="Esther Omosehin Oluwakemi"></i>
    <svg class="pullRays" viewBox="0 0 42 40" aria-hidden="true"><path d="M5 18 9 4M15 22 30 10M20 32 38 31" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
   </button>
   <span aria-hidden="true">Pull me ↙</span>
@@ -69,7 +69,7 @@ landing.innerHTML=`
 </div>
 ${interlude(icon)}
 ${closing()}
-<div id="after"><div class="endFrame"><canvas aria-label="A tunnel of Esther’s designs"></canvas><a href="#/" aria-label="Return to the top" class="returnPhoto"><img src="assets/kemi.jpeg" alt="Esther Omosehin Oluwakemi"></a></div></div>
+<div id="after"><div class="endFrame"><canvas aria-label="A tunnel of Esther’s designs"></canvas><a href="#/" aria-label="Return to the top" class="returnPhoto"><img src="assets/kemi-small.jpeg" alt="Esther Omosehin Oluwakemi"></a></div></div>
 `
 import {interactions} from './motion.js?v=touch4'
 const refreshEncore=encore($('#after'),reduced)
