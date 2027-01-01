@@ -1,5 +1,6 @@
+import {playSample} from './sound.js?v=sound1'
 import {decal,print} from './stickers.js?v=explore1'
-import {setupGame} from './typing.js?v=touch4'
+import {setupGame} from './typing.js?v=sound1'
 
 // Each mark goes through the same die-cut, bevel and halftone as the hero.
 const disc='M62 10a48 48 0 1 0 .01 0Z'
@@ -74,7 +75,6 @@ export function setupClosing(section,reduced){
  setupGame(section.querySelector('.typing'),reduced)
  setupNotes(section.querySelector('.notes'),reduced)
  const desk=section.querySelector('.stickerDesk')
- const sound=new Audio('assets/candy-drop.wav')
  const marks=[...desk.children].map((el,i)=>({
   el,x:brands[i][1]/100,y:brands[i][2]/100,vx:0,vy:0,spin:0,angle:i*2.4+.6,rate:.89+i*.06
  }))
@@ -163,11 +163,7 @@ export function setupClosing(section,reduced){
   }
   el.onclick=e=>{
    if(m.moved&&e.detail)return
-   const drop=sound.cloneNode()
-   drop.volume=.88
-   drop.preservesPitch=false
-   drop.playbackRate=m.rate
-   drop.play().catch(()=>{})
+   playSample('candy-drop',m.rate,.88)
    if(reduced.matches)return
    m.vx=(m.x>w/2?-1:1)*w*.85
    m.vy=(m.y>h/2?-1:1)*h*1.45

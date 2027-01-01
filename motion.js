@@ -1,35 +1,26 @@
+import {prepareSound,loadSample,playSample} from './sound.js?v=sound1'
 export function interactions(home,box,reduce){
  companyPreviews(home)
  const $=s=>home.querySelector(s)
  const photo=$('.snapshot')
- const samples=['portrait-pop','portrait-stretch','candy-drop'].map(name=>fetch(new URL('./assets/'+name+'.wav',import.meta.url))
-  .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null))
- let context,popBuffer,stretchBuffer,candyBuffer,voice
- function prepareSound(){
-  if(!window.AudioContext||reduce.matches)return
-  if(!context){
-   context=new AudioContext({latencyHint:'interactive'})
-   samples.forEach(async (sample,index)=>{
-    const bytes=await sample
-    if(!bytes)return
-    const decoded=await context.decodeAudioData(bytes).catch(()=>null)
-    if(index===0)popBuffer=decoded
-    else if(index===1)stretchBuffer=decoded
-    else candyBuffer=decoded
-   })
-  }
-  if(context.state!=='running')context.resume().catch(()=>{})
- }
+ let stretchBuffer,voice
+ loadSample('portrait-pop')
+ function warmStretch(){loadSample('portrait-stretch').then(buffer=>{stretchBuffer=buffer})}
+ warmStretch()
+ loadSample('candy-drop')
  function stopPull(){
   if(!voice)return
   const {source,gain}=voice
-  const now=context.currentTime
+  const now=source.context.currentTime
   gain.setTargetAtTime(0,now,.006)
   source.stop(now+.035)
   voice=null
  }
  function playPull(distance,speed){
-  if(!stretchBuffer||context.state!=='running'||document.hidden)return
+  if(reduce.matches||!stretchBuffer)return
+  const context=prepareSound()
+  if(context?.state!=='running')return
+  if(voice&&voice.source.context!==context)stopPull()
   const now=context.currentTime
   const tension=Math.min(1,distance/230)
   if(!voice){
@@ -58,24 +49,8 @@ export function interactions(home,box,reduce){
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPull()})
  window.addEventListener('blur',stopPull)
- // A gesture anywhere on the page can unlock sound before the reader scrolls.
- for(const event of ['pointerdown','keydown','touchend','click']){
-  window.addEventListener(event,()=>{
-   if(context?.state!=='running')prepareSound()
-  },{passive:true,capture:true})
- }
- function playSample(buffer,rate,volume){
-  if(!buffer||context.state!=='running'||document.hidden||reduce.matches)return
-  const source=context.createBufferSource()
-  source.buffer=buffer
-  source.playbackRate.value=rate
-  const level=context.createGain()
-  level.gain.value=volume
-  source.connect(level).connect(context.destination)
-  source.start()
- }
  function pop(distance){
-  playSample(popBuffer,1+.06*Math.max(0,1-distance/180),Math.min(.8,.36+distance/320))
+  if(!reduce.matches)playSample('portrait-pop',1+.06*Math.max(0,1-distance/180),Math.min(.8,.36+distance/320))
  }
  const portrait=photo.parentElement, band=$('.tether'), anchor=$('.pullMark')
  let start,dragged,frame,dx=0,dy=0
@@ -101,6 +76,7 @@ export function interactions(home,box,reduce){
  photo.onpointerdown=handle.onpointerdown=e=>{
   if(start||!e.isPrimary||e.button!==0)return
   prepareSound()
+  if(!stretchBuffer)warmStretch()
   cancelAnimationFrame(frame)
   const r=portrait.getBoundingClientRect()
   start={id:e.pointerId,lastMove:e.timeStamp,x:e.clientX,y:e.clientY,ox:dx,oy:dy,scale:r.width/portrait.offsetWidth,
@@ -162,7 +138,7 @@ export function interactions(home,box,reduce){
   box.querySelector('div').innerHTML='<img class="fullPhoto" src="assets/kemi.jpeg" alt="Esther Omosehin Oluwakemi">'
   box.showModal()
  }
- return {prepareSound,playDrop:(rate,volume)=>playSample(candyBuffer,rate,volume)}
+ return {prepareSound,playDrop:(rate,volume)=>{if(!reduce.matches)playSample('candy-drop',rate,volume)}}
 }
 
 // Keep the preview outside the transformed, clipped intro as it moves.

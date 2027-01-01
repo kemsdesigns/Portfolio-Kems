@@ -1,20 +1,14 @@
+import {loadSample,playSample} from './sound.js?v=sound1'
 const words='pixel serif paper shape glyph frame click blush space curve spark draft stamp type ink touch font shift bloom press print color sketch keys'.split(' ')
 
 // Reuse the mechanical strikes from the typewriter film. Separate voices let
 // the next key hit while the previous one is still ringing.
 function pressSounds(){
- const clips=['key','strike','return'].map(name=>{
-  const clip=new Audio('assets/letterpress/'+name+'.wav')
-  clip.preload='auto'
-  return clip
- })
+ const clips=['letterpress/key','letterpress/strike','letterpress/return']
+ clips.forEach(loadSample)
  let n=0
  return feed=>{
-  const sound=clips[feed?2:n++%2].cloneNode()
-  sound.volume=feed ? .32 : .6
-  sound.playbackRate=feed?1:.96+Math.random()*.1
-  sound.preservesPitch=false
-  sound.play().catch(()=>{})
+  playSample(clips[feed?2:n++%2],feed?1:.96+Math.random()*.1,feed ? .32 : .6)
  }
 }
 

@@ -1,3 +1,4 @@
+import {prepareSound,playSample} from './sound.js?v=sound1'
 // Only a fresh visit to Home gets the intro. Keep shared project links instant.
 ;(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -12,37 +13,23 @@
  const options={signal:events.signal}
  // Short, damped slaps with a softer sticky tail. Never queue a backlog
  // of early hits if the browser waits for a gesture to allow sound.
- let audio,slap
- function enableSound(){
-  if(reduced.matches||!window.AudioContext)return
-  if(!audio){
-   try{audio=new AudioContext({latencyHint:'interactive'})}catch{return}
-   const hz=audio.sampleRate
-   slap=audio.createBuffer(1,Math.ceil(.14*hz),hz)
-   const data=slap.getChannelData(0)
-   let noise=0
-   for(let i=0;i<data.length;i++){
-    const t=i/hz
-    noise=.68*noise+.32*(Math.random()*2-1)
-    const thump=Math.sin(2*Math.PI*(108*t+3.4*(1-Math.exp(-t*74))))
-    const tail=Math.exp(-(((t-.041)/.012)**2))
-    data[i]=Math.min(1,i/(hz*.001))*(.46*thump*Math.exp(-t*43)+noise*(1.25*Math.exp(-t*63)+.32*tail))
-   }
+ const audio=!reduced.matches&&prepareSound()
+ let slap
+ if(audio){
+  const hz=audio.sampleRate
+  slap=audio.createBuffer(1,Math.ceil(.14*hz),hz)
+  const data=slap.getChannelData(0)
+  let noise=0
+  for(let i=0;i<data.length;i++){
+   const t=i/hz
+   noise=.68*noise+.32*(Math.random()*2-1)
+   const thump=Math.sin(2*Math.PI*(108*t+3.4*(1-Math.exp(-t*74))))
+   const tail=Math.exp(-(((t-.041)/.012)**2))
+   data[i]=Math.min(1,i/(hz*.001))*(.46*thump*Math.exp(-t*43)+noise*(1.25*Math.exp(-t*63)+.32*tail))
   }
-  if(audio.state==='suspended')audio.resume().catch(()=>{})
  }
  function playHit(size,delay){
-  if(audio?.state!=='running'||document.hidden)return
-  const voice=audio.createBufferSource(),gain=audio.createGain()
-  voice.buffer=slap
-  voice.playbackRate.value=1.29-size*.012+Math.random()*.08
-  gain.gain.value=.22+size*.008
-  voice.connect(gain).connect(audio.destination)
-  voice.start(audio.currentTime+delay)
- }
- enableSound()
- for(const event of ['pointerdown','touchend','keydown']){
-  window.addEventListener(event,enableSound,{capture:true,passive:true,...options})
+  if(slap&&!reduced.matches)playSample(slap,1.29-size*.012+Math.random()*.08,.22+size*.008,delay)
  }
  // Position the hits around the type. On phones the long axis runs vertically.
  const hits=[
@@ -100,12 +87,10 @@
   cancelAnimationFrame(frame)
   events.abort()
   screen.remove()
-  if(audio&&audio.state!=='closed')audio.close().catch(()=>{})
  }
  function skip(){
   if(ending){remove();return}
-  if(audio?.state==='suspended')audio.resume().then(()=>playHit(26,0)).catch(()=>{})
-  else playHit(26,0)
+  playHit(26,0)
   ending=true
   cancelAnimationFrame(frame)
   screen.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}).onfinish=remove
