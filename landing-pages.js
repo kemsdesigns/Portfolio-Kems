@@ -11,6 +11,6 @@ export const landingPages=[
  }),
  page('ProofPage','Seller profiles and verified work','assets/screens/proofpage.webp'),
  page('Gopaddi Unified','Stock and promotions for distributors','assets/landings/consumer-goods.webp'),
- page('Events OS','Event creation and ticket sales','public/case-studies/events-os/actual/landing-page.jpg',{fullPage:true}),
+ page('Events OS','Event creation and ticket sales','public/case-studies/events-os/actual/landing-page.jpg',{fullPage:true,cover:'assets/landings/events.webp'}),
  page('Fleet','A connected view of fleet operations','assets/landings/fleet.webp')
 ]

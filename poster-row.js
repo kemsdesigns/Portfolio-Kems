@@ -4,7 +4,7 @@ export function posterRow(icon,{id,heading,items}){
   const title=item.brand||item.title
   const caption=item.credit||item.captions?.[frame]||item.description
   return `<button style="--ratio:${item.ratio}" data-item="${index}" data-frame="${frame}" type="button" aria-haspopup="dialog" aria-label="Open ${title} — ${caption}">
-   ${gridImage(src,caption)}
+   ${gridImage(item.cover||src,caption,location.hash==='#'+id&&index<2&&frame===0)}
    <span class="posterCaption">${title} <span>${caption}</span></span>
   </button>`
  }))

@@ -260,7 +260,8 @@ export function setupGallery(section,reduced){
     }
    }
    const src=images[frame]
-   const thumb=[...section.querySelectorAll('img[data-original]')].find(img=>img.dataset.original===src)
+   const cover=album[selected].cover||src
+   const thumb=[...section.querySelectorAll('img[data-original]')].find(img=>img.dataset.original===cover)
    if(thumb)media.src=thumb.currentSrc||thumb.src
    const full=new Image()
    full.src=src
