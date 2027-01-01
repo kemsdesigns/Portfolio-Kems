@@ -1,5 +1,5 @@
-import {scrubIndex} from './sections.js?v=candy2'
-import {about} from './about.js?v=keys3'
+import {scrubIndex} from './sections.js?v=touch4'
+import {about} from './about.js?v=touch4'
 import {contact,setupContact} from './contact.js?v=candy2'
 import {rallyGallery,connectRally} from './rally.js'
 import {campaign,showGraphic} from './nexa.js?v=nexa16'

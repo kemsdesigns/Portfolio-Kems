@@ -76,7 +76,8 @@ export function setupGame(panel,reduced){
  // The prompt reaches the viewport well before the middle of the keyboard.
  // Observe the paper for focus, and also check it synchronously on the first key.
  const header=document.querySelector('header')
- const desktop=matchMedia('(pointer:fine)')
+ const desktop=matchMedia('(pointer:fine) and (min-width:721px)')
+ let openingTap=false
  const inView=()=>{
   const rect=paper.getBoundingClientRect()
   return rect.height>0&&rect.bottom>header.offsetHeight&&rect.top<innerHeight
@@ -89,11 +90,11 @@ export function setupGame(panel,reduced){
   return target.isContentEditable||target.closest('input,textarea,select,[role=textbox],[role=dialog]')
  }
  function activate(){
+  if(!desktop.matches)return
   if(state==='ready')start()
   // Touch screens should only raise the software keyboard after a tap.
   if(document.activeElement===field)return
-  if(desktop.matches)field.focus({preventScroll:true})
-  else if(document.activeElement.id==='question')document.activeElement.blur()
+  field.focus({preventScroll:true})
  }
  let visibility
  function observePaper(){
@@ -110,6 +111,7 @@ export function setupGame(panel,reduced){
  new ResizeObserver(observePaper).observe(header)
  document.addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return
+  if(!desktop.matches&&document.activeElement!==field)return
   const restart=e.key==='Enter'&&state!=='playing'&&!e.target.closest('button,a')
   if((!restart&&!/^[a-z]$/i.test(e.key))||!inView()||blocked(e.target))return
   // Consume physical keys once. Software keyboards can still use oninput.
@@ -119,10 +121,17 @@ export function setupGame(panel,reduced){
   activate()
   accept(e.key.toLowerCase())
  })
+ // The first tap anywhere on the machine brings up the keyboard. It must
+ // not also strike whichever letter happens to be under the finger.
+ field.onpointerdown=()=>{openingTap=!desktop.matches&&document.activeElement!==field}
+ field.onpointercancel=()=>{openingTap=false}
  field.onfocus=()=>{if(state==='ready')start();else show()}
  field.onblur=show
  field.onclick=e=>{
+  const opening=openingTap
+  openingTap=false
   if(state!=='playing'){start();return}
+  if(opening)return
   const key=machine?.letterAt(e.offsetX/field.clientWidth,e.offsetY/field.clientHeight)
   if(key)accept(key)
  }

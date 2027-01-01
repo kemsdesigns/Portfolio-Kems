@@ -1,0 +1,27 @@
+@media(max-width:720px),(pointer:coarse) and (max-width:960px){
+ #landing{font-size:15px}
+ #hello h1{font-size:clamp(19px,6.15vw,33px)}
+ #hello .role{font-size:clamp(11px,3.05vw,13px)}
+ #hello .introCopy p{font-size:15px;line-height:1.48;margin:14px 0}
+ #hello .elsewhere{font-size:13px;gap:5px 18px;max-width:310px}
+ #landing .projectSlide h2{font-size:21px}
+ #landing .projectSlide p,.galleryHeading p,.collaborate p,#landing .closingIntro{font-size:15px}
+ #landing #why-title{font-size:24px}
+ .readingCopy{font-size:clamp(16px,4.5vw,20px)}
+ #landing :is(#explore-title,#collab-title){font-size:clamp(27px,7.65vw,32px)}
+ .pieceTitle{font-size:18px}
+ .pieceLabel{font-size:14px}
+ #landing :is(.galleryHeading,.collaborate) .pill.dark,#landing .invite{font-size:14px}
+ #landing :is(#kind-words,#dream-teams) h2{font-size:clamp(24px,7vw,32px)}
+ .notes span{font-size:clamp(15px,4.2vw,17px)}
+ #page .aboutPage h1,#page .storyBody h1{font-size:clamp(31px,8vw,46px)}
+ #page .aboutPage h2,#page .chapter h2{font-size:26px}
+ #page .aboutPage h3,#page .expertise h3{font-size:20px}
+ #page .aboutPage p,#page .aboutPage .job p,#page .expertise p,#page .storyBody :is(.context,.chapter) p{font-size:16px}
+ #page .storyBody .context p:first-child{font-size:20px}
+ .projectName{font-size:19px}
+}
+@media(max-width:360px){
+ .flow #hello .portrait{width:74px;height:74px}
+ .flow #hello .introCopy p{font-size:14px}
+}

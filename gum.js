@@ -1,17 +1,49 @@
 // Only a fresh visit to Home gets the intro. Keep shared project links instant.
 ;(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- if(reduced.matches || !['','#/'].includes(location.hash))return
+ if(!['','#/'].includes(location.hash))return
  const screen=document.createElement('button')
  screen.type='button'
  screen.id='gumIntro'
  screen.setAttribute('aria-label','Skip intro')
- screen.innerHTML='<span class="gumReadout" aria-hidden="true"><strong><span>0</span><small>%</small></strong></span><span class="gumSkip"></span>'
+ screen.innerHTML='<span class="gumReadout" aria-hidden="true"><strong><span>0</span><small>%</small></strong></span>'
  const number=screen.querySelector('strong span')
- const hint=screen.querySelector('.gumSkip')
- hint.textContent=matchMedia('(hover:hover)').matches?'Click to skip':'Tap to skip'
  const events=new AbortController()
  const options={signal:events.signal}
+ // Short, damped slaps with a softer sticky tail. Never queue a backlog
+ // of early hits if the browser waits for a gesture to allow sound.
+ let audio,slap
+ function enableSound(){
+  if(reduced.matches||!window.AudioContext)return
+  if(!audio){
+   try{audio=new AudioContext({latencyHint:'interactive'})}catch{return}
+   const hz=audio.sampleRate
+   slap=audio.createBuffer(1,Math.ceil(.14*hz),hz)
+   const data=slap.getChannelData(0)
+   let noise=0
+   for(let i=0;i<data.length;i++){
+    const t=i/hz
+    noise=.68*noise+.32*(Math.random()*2-1)
+    const thump=Math.sin(2*Math.PI*(108*t+3.4*(1-Math.exp(-t*74))))
+    const tail=Math.exp(-(((t-.041)/.012)**2))
+    data[i]=Math.min(1,i/(hz*.001))*(.46*thump*Math.exp(-t*43)+noise*(1.25*Math.exp(-t*63)+.32*tail))
+   }
+  }
+  if(audio.state==='suspended')audio.resume().catch(()=>{})
+ }
+ function playHit(size,delay){
+  if(audio?.state!=='running'||document.hidden)return
+  const voice=audio.createBufferSource(),gain=audio.createGain()
+  voice.buffer=slap
+  voice.playbackRate.value=1.29-size*.012+Math.random()*.08
+  gain.gain.value=.22+size*.008
+  voice.connect(gain).connect(audio.destination)
+  voice.start(audio.currentTime+delay)
+ }
+ enableSound()
+ for(const event of ['pointerdown','touchend','keydown']){
+  window.addEventListener(event,enableSound,{capture:true,passive:true,...options})
+ }
  // Position the hits around the type. On phones the long axis runs vertically.
  const hits=[
   [23,30,26],[82,67,29],[57,3,21],[4,76,38],[85,13,33],[31,89,22],
@@ -24,6 +56,7 @@
  let frame,ending=false,complete=0,shown=0,hit=0,nextHit=0,previous=0
  const pieces=[]
  const shapes=[]
+ let failed=0
  const timeout=setTimeout(remove,8000)
 
  // The counter follows the homepage, independently of the gallery and videos.
@@ -42,8 +75,9 @@
  tasks.forEach(task=>task.then(settled,settled))
  for(let i=1;i<=6;i++){
   const img=new Image()
+  if(i===1)img.fetchPriority='high'
   img.src='assets/gum/'+i+'.webp'
-  img.decode().then(()=>shapes.push(img),()=>{})
+  img.decode().then(()=>shapes.push(img),()=>{failed++})
  }
  function splat(now){
   const i=hit%hits.length
@@ -57,33 +91,45 @@
   screen.insertBefore(piece,screen.querySelector('.gumReadout'))
   pieces[i]=piece
   hit++
+  playHit(size,.14)
   // Continue hitting the glass while a slow resource is still pending.
-  nextHit=now+(complete===tasks.length?46:88)+(hit%3)*6
+  nextHit=now+(complete===tasks.length?72:104)+(hit%3)*6
  }
  function remove(){
   clearTimeout(timeout)
   cancelAnimationFrame(frame)
   events.abort()
   screen.remove()
+  if(audio&&audio.state!=='closed')audio.close().catch(()=>{})
  }
  function skip(){
   if(ending){remove();return}
+  if(audio?.state==='suspended')audio.resume().then(()=>playHit(26,0)).catch(()=>{})
+  else playHit(26,0)
   ending=true
   cancelAnimationFrame(frame)
   screen.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}).onfinish=remove
  }
  function tick(now){
   const ready=complete===tasks.length
-  if(shapes.length&&now>=nextHit&&(!ready||hit<hits.length))splat(now)
+  if(shapes.length){
+   if(reduced.matches){
+    // A still composition for people who turn off motion on their phones.
+    while(hit<8)splat(now)
+   }else if(now>=nextHit&&(!ready||hit<hits.length))splat(now)
+  }
   const delta=previous?Math.min(now-previous,80):0
   previous=now
-  const target=100*complete/tasks.length
-  shown=Math.min(target,shown+delta*.085)
+  // A fast cached page can finish before the first image decodes on a phone.
+  // Keep the percentage in step with the visible splats as well as the assets.
+  const target=100*Math.min(complete/tasks.length,reduced.matches||failed===6?1:(hit+1)/18)
+  shown=Math.min(target,shown+delta*(reduced.matches ? .24:.052))
   number.textContent=Math.floor(shown)
   if(!ready||shown<100){
    frame=requestAnimationFrame(tick)
    return
   }
+  if(reduced.matches)return remove()
   ending=true
   pieces.forEach((piece,i)=>{
    piece.animate([{scale:'1'},{scale:'1.08 .95',offset:.26},{scale:'.08 .7',translate:'-50% 80%',opacity:0}],
@@ -91,12 +137,13 @@
   })
   screen.animate([{opacity:1},{opacity:0}],{delay:215,duration:215,fill:'forwards'}).onfinish=remove
  }
- screen.onclick=skip
- screen.onpointermove=e=>{
-  if(e.pointerType!=='mouse')return
-  const x=Math.max(6,Math.min(e.clientX+16,innerWidth-hint.offsetWidth-6))
-  const y=Math.max(6,Math.min(e.clientY+18,innerHeight-hint.offsetHeight-6))
-  hint.style.transform='translate('+x+'px,'+y+'px) rotate(-4deg)'
+ // Tapping the gum unlocks sound on phones without ending the sequence.
+ // The background and keyboard shortcuts still skip it.
+ screen.onclick=e=>{
+  if(reduced.matches||ending||!e.target.closest('.gumPiece'))return skip()
+  const piece=e.target
+  piece.animate([{scale:'1'},{scale:'1.13 .86',offset:.28},{scale:'.97 1.06',offset:.63},{scale:'1'}],{duration:260})
+  playHit(30,0)
  }
  window.addEventListener('keydown',e=>{
   if(e.key==='Tab'){remove();return}

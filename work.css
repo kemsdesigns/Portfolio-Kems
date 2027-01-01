@@ -155,13 +155,9 @@
  #landing .projectSlide p{font-size:14px;margin-top:4px}
  .projectSlide{padding-bottom:16px}
 }
-@media(max-width:720px) and (min-height:581px), (max-width:720px) and (min-height:476px) and (orientation:portrait){
- .projectStrip{--lead:clamp(0px,calc((100cqh - 78cqw - 270px)*.23),30px);padding-top:var(--lead)}
- .projectSlide{padding-bottom:clamp(24px,6cqh,48px)}
-}
 /* Make the phone the foreground subject on narrow displays. The desktop
    continues past the edge of the cover so its details stay large. */
-@container (max-width: 520px) and (min-height: 310px){
+@container (max-width: 520px){
  .projectArt{aspect-ratio:auto;height:clamp(65cqw,56cqh,84cqw);border-radius:4.5cqw}
  .projectArt::before{background-size:7cqw 7cqw}
  :is(.desktop,.proof,.arcade) .handset{height:86%;bottom:5%;left:4.5%;padding:.65cqw}
@@ -186,9 +182,6 @@
  .plugin .handset{left:4%;width:36%;bottom:8%}
  .wayfinding .handset{width:49%;bottom:6%}
  .wayfinding .front{left:5%;width:110%;top:-2%}
-}
-@media(max-width:720px) and (min-height:750px){
- .rail{mask-image:linear-gradient(to bottom,black 95%,transparent)}
 }
 @media(prefers-reduced-motion:reduce){
  .wordmark>span,.projectSlide h2>svg{transition:none}

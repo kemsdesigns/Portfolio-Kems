@@ -50,26 +50,43 @@ function placeStickers(paths,floor,preferredSize){
    path.y=floor.top+floor.height*.55-path.top-width*.4-row*size*1.12+Math.sin(i*2.2)*size*.13
   })
 }
-function paintStickers(paths,line,sounds,pitches,previous,release){
-  // A single pop per wave at the first impact. Rebounds and reverse scroll stay quiet.
-  if(release>previous){
-   const floor=line.getBoundingClientRect()
-   if(floor.top>=0&&floor.top<innerHeight){
-    pitches.forEach((rate,i)=>{
-     const hit=waveGap*i+flight*impact
-     if(previous<hit&&release>=hit)sounds.playDrop(rate,i===0 ? .65 : .46)
-    })
-   }
-  }
-  paths.forEach(({slot,art,x,y,scale,rotation,extra,delay})=>{
-   const t=unit((release-delay)/flight)
-   const descent=unit(t/impact)
-   const lift=extra?Math.min(62,y*.25)*Math.sin(Math.PI*descent):0
-   const lateral=1-(1-descent)**2
-   const zoom=(extra?unit(t*5):1)*(1+(scale-1)*lateral)
-   art.style.transform=`translate3d(${x*lateral}px,${y*fall(t)-lift}px,0) rotate(${rotation*lateral}deg) scale(${zoom})`
-   if(slot&&!extra)slot.style.setProperty('--accent-in',unit(t*4).toString())
+// Sample each arc once. The browser interpolates the transforms independently
+// of scroll events, video decoding and the main thread's frame rate.
+function stickerTransform({x,y,scale,rotation,extra},t){
+ const descent=unit(t/impact)
+ const lift=extra?Math.min(62,y*.25)*Math.sin(Math.PI*descent):0
+ const lateral=1-(1-descent)**2
+ const zoom=(extra?unit(t*5):1)*(1+(scale-1)*lateral)
+ return `translate3d(${x*lateral}px,${y*fall(t)-lift}px,0) rotate(${rotation*lateral}deg) scale(${zoom})`
+}
+const stops=[0,.05,.1,.15,.2,.26,.32,.38,.44,.5,.55,.6,.64,.68,.72,.76,.8,.84,.88,.91,.94,.97,1]
+function moveStickers(paths,from,to,duration=0){
+ for(const path of paths){
+  const {art,delay,slot,extra}=path
+  path.motion?.cancel()
+  const t=unit((from-delay)/flight)
+  art.style.transform=stickerTransform(path,to)
+  if(!extra)slot.style.setProperty('--accent-in',String(to))
+  if(!duration||t===to)continue
+  const times=stops.filter(n=>to?n>t:n<t)
+  if(!to)times.reverse()
+  times.unshift(t)
+  const frames=times.map(n=>({offset:(n-t)/(to-t),transform:stickerTransform(path,n)}))
+  path.motion=art.animate(frames,{
+   delay:duration*Math.abs(delay+flight*t-from),
+   duration:duration*flight*Math.abs(to-t),fill:'backwards'
   })
+ }
+}
+function impacts(line,sounds,pitches,previous,release){
+ if(release<=previous)return
+ for(const [i,rate] of pitches.entries()){
+  const hit=waveGap*i+flight*impact
+  if(previous>=hit||release<hit)continue
+  const floor=line.getBoundingClientRect()
+  if(floor.top>=0&&floor.top<innerHeight)sounds.playDrop(rate,i===0 ? .65 : .46)
+  break
+ }
 }
 
 export function setupReading(section,reduced,sounds){
@@ -81,10 +98,11 @@ export function setupReading(section,reduced,sounds){
  replay.onclick=()=>{
   sounds.prepareSound()
   release=0
+  destination=null
   request()
  }
  const cta=stage.querySelector('.invite')
- let frame,active=false,paths=[],release=0,lastTime=0
+ let frame,active=false,paths=[],release=0,lastTime=0,destination=null,lastCursor
  function measure(){
   if(!stage.clientWidth)return
   const floor=line.getBoundingClientRect()
@@ -92,6 +110,9 @@ export function setupReading(section,reduced,sounds){
   const extras=[...stage.querySelectorAll('.scatter .decal')]
   const starts=slots.map(slot=>slot.getBoundingClientRect())
   const simple=reduced.matches||section.offsetHeight<=stage.offsetHeight
+  paths.forEach(path=>path.motion?.cancel())
+  destination=null
+  lastCursor=undefined
   const inline=simple?[]:slots.map(slot=>slot.querySelector('svg'))
   if(simple)slots.forEach(slot=>{
    slot.style.removeProperty('--accent-in')
@@ -126,22 +147,30 @@ export function setupReading(section,reduced,sounds){
   const simple=reduced.matches||distance<1
   const progress=simple?1:unit((parseFloat(getComputedStyle(stage).top)-section.getBoundingClientRect().top)/distance)
   const cursor=unit((progress+.045)/.755)*(words.length+2)
-  words.forEach((word,i)=>{
+  if(cursor!==lastCursor)words.forEach((word,i)=>{
    const opacity=simple?1:.26+.74*unit((cursor-i)/2)
    word.style.opacity=opacity.toFixed(2)
   })
-  const target=progress>=.71?1:0
-  const dt=Math.min(40,time-lastTime)
-  lastTime=time
-  // Finish the drop even when the reader pauses on the final word.
+  lastCursor=cursor
+  // A small dead zone prevents a thumb resting near the trigger from
+  // repeatedly reversing the entire drop.
+  const target=progress>=.71?1:progress<.65?0:destination??0
+  const duration=target?1460:480
   const previous=release
   if(simple)release=1
-  else if(release!==target){
-   if(target&&!release)sounds.prepareSound()
-   release+=Math.sign(target-release)*Math.min(Math.abs(target-release),dt/(target?1460:480))
+  if(target!==destination){
+   if(target&&!release&&!simple)sounds.prepareSound()
+   moveStickers(paths,release,target,simple?0:duration)
+   destination=target
+   lastTime=time
+  }
+  if(release!==target){
+   const step=Math.min(Math.abs(target-release),(time-lastTime)/duration)
+   release+=Math.sign(target-release)*step
+   lastTime=time
+   impacts(line,sounds,rates,previous,release)
    request()
   }
-  paintStickers(paths,line,sounds,rates,simple?release:previous,release)
   replay.hidden=simple||release<1||!target
   cta.style.opacity=unit((progress-.65)/.08)
   cta.style.pointerEvents=progress<.69?'none':''
@@ -182,6 +211,7 @@ export function setupServiceDrop(section,reduced,sounds){
   const origin=finish.getBoundingClientRect()
   const room=floor.top-button.getBoundingClientRect().bottom
   const size=Math.min(50,Math.max(22,floor.width*.031))
+  paths.forEach(path=>path.motion?.cancel())
   paths=stickers.map((art,i)=>{
    const start=floor.left+floor.width*(.14+.72*(i+.5)/stickers.length)
    const top=floor.top-room*(.63+.11*Math.sin(i*2.3))
@@ -191,26 +221,27 @@ export function setupServiceDrop(section,reduced,sounds){
    return {art,extra:true,start,top,size,rotation:Math.round(Math.sin(i*1.82)*27),delay:i%pitches.length*waveGap}
   })
   placeStickers(paths,floor,size)
-  paintStickers(paths,line,sounds,pitches,release,release)
+  moveStickers(paths,release,frame?1:release,1280)
  }
  function settle(value){
   cancelAnimationFrame(frame)
   frame=0
   release=value
-  paintStickers(paths,line,sounds,pitches,value,value)
+  moveStickers(paths,value,value)
  }
  function update(){
   const floor=line.getBoundingClientRect()
   if(!floor.width||floor.top>=innerHeight)return settle(0)
   if(reduced.matches||floor.bottom<=0||document.hidden)return settle(1)
   if(frame||release===1)return
-  measure()
+  if(!paths.length)measure()
+  moveStickers(paths,0,1,1280)
   sounds.prepareSound()
   const start=performance.now()
   function tick(now){
    const previous=release
    release=unit((now-start)/1280)
-   paintStickers(paths,line,sounds,pitches,previous,release)
+   impacts(line,sounds,pitches,previous,release)
    frame=release<1?requestAnimationFrame(tick):0
   }
   frame=requestAnimationFrame(tick)

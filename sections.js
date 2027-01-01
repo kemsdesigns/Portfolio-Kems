@@ -46,6 +46,7 @@ export function setupSections(home,split){
   // Direct cover URLs still work, while every case study shares the Work marker.
   const slide=covers.get(key)
   if(!slide)return positions.get(key)??0
+  if(split.native)return slide.getBoundingClientRect().top+scrollY-header.offsetHeight-16
   const end=home.querySelector('#journey').offsetHeight-home.querySelector('.pinboard').offsetHeight
   return Math.min(end,split.dock+slide.offsetTop-slide.parentElement.firstElementChild.offsetTop)
  }

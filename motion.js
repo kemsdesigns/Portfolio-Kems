@@ -97,7 +97,8 @@ export function interactions(home,box,reduce){
   portrait.style.setProperty('--tension',Math.max(0,(strength-.32)/.68))
   portrait.classList.toggle('stretched',active)
  }
- photo.onpointerdown=e=>{
+ const handle=portrait.querySelector('span')
+ photo.onpointerdown=handle.onpointerdown=e=>{
   if(start||!e.isPrimary||e.button!==0)return
   prepareSound()
   cancelAnimationFrame(frame)
@@ -105,15 +106,15 @@ export function interactions(home,box,reduce){
   start={id:e.pointerId,lastMove:e.timeStamp,x:e.clientX,y:e.clientY,ox:dx,oy:dy,scale:r.width/portrait.offsetWidth,
    left:r.x,top:r.y-document.querySelector('header').offsetHeight,right:innerWidth-r.right,bottom:innerHeight-r.bottom}
   dragged=Math.hypot(dx,dy)>5
-  photo.setPointerCapture(e.pointerId)
+  e.currentTarget.setPointerCapture(e.pointerId)
  }
- photo.onpointermove=e=>{
+ photo.onpointermove=handle.onpointermove=e=>{
   if(!start||start.id!==e.pointerId)return
   const x=e.clientX-start.x,y=e.clientY-start.y
   if(Math.hypot(x,y)>5)dragged=true
-  if(!dragged||reduce.matches)return
+  if(!dragged)return
   const pull=(v,room,origin)=>{
-   const clearance=portrait.offsetWidth*.21
+   const clearance=Math.min(portrait.offsetWidth*.21,Math.max(0,room*.22))
    const limit=Math.min(280,room/start.scale-clearance)-Math.sign(v)*origin
    return resist(v,limit)
   }
@@ -155,7 +156,7 @@ export function interactions(home,box,reduce){
    frame=requestAnimationFrame(recoil)
   })
  }
- photo.onpointerup=photo.onpointercancel=photo.onlostpointercapture=release
+ for(const el of [photo,handle])el.onpointerup=el.onpointercancel=el.onlostpointercapture=release
  photo.onclick=e=>{
   if(dragged&&e.detail)return
   box.querySelector('div').innerHTML='<img class="fullPhoto" src="assets/kemi.jpeg" alt="Esther Omosehin Oluwakemi">'

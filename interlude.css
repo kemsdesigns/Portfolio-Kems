@@ -46,3 +46,6 @@
 
 .replayDrop{position:absolute;bottom:2svh;inset-inline:0;height:clamp(56px,8svh,90px);width:100%;cursor:pointer;background:none;z-index:2}
 .replayDrop:focus-visible{outline:2px solid var(--reading-ink);outline-offset:3px}
+@media(pointer:coarse),(max-width:720px){
+ :is(.scatter,.dropSlot) .decal{filter:none}
+}

@@ -13,13 +13,44 @@ export function splitView(home,reduced){
  const chat=find('.ask'),works=find('.works'),rail=find('.rail'),strip=find('.projectStrip')
  const finalSlide=strip.lastElementChild,finalArt=finalSlide.querySelector('.projectArt')
  const bloom=find('.bloom'),pointer=find('.pointer'),bolt=find('.bolt')
+ const decals=[bloom,pointer,bolt]
+ const phone=matchMedia('(max-width:720px), (pointer:coarse) and (max-width:960px)')
+ let native=false
  let frame=0,position=0,lastTime=0,dock=0,travel=0,lead=0,paintIntro,previous
 
  // Measure at layout changes only. The animation loop only writes transforms and opacity.
  function measure(){
   if(home.hidden)return
+  const flow=phone.matches
+  scene.classList.toggle('flow',flow)
+  if(flow&&!native){
+   cancelAnimationFrame(frame)
+   frame=0
+   for(const el of [scene,ink,intro,photo,name,role,copy,socials,...links,works,strip,bloom,pointer,bolt]){
+    el.style.removeProperty('transform')
+    el.style.removeProperty('opacity')
+    el.style.removeProperty('clip-path')
+    el.inert=false
+   }
+   scene.style.removeProperty('height')
+   photo.classList.remove('docked')
+   for(const a of links)a.lastElementChild.removeAttribute('style')
+   chat.inert=true
+   ink.hidden=false
+  }
+  native=flow
+  if(native){
+   // The phone page scrolls as a single document, with no pinned or translated rail.
+   const edge=intro.offsetLeft+intro.offsetWidth
+   const middle=intro.offsetTop+photo.offsetHeight/2
+   const width=parseFloat(getComputedStyle(bloom).width)
+   decals.forEach((el,i)=>{
+    move(el,edge-width-(2-i)*width*1.2,middle-width/2,1,[13,-12,9][i])
+   })
+   dock=works.getBoundingClientRect().top+scrollY-document.querySelector('header').offsetHeight
+   return
+  }
   const w=pin.clientWidth,h=pin.clientHeight
-  const mobile=matchMedia('(max-width:720px) and (min-height:581px), (max-width:720px) and (min-height:476px) and (orientation:portrait)').matches
   const small=h<410
   const side=chat.offsetWidth,contentWidth=intro.offsetWidth
   const startX=(w-contentWidth)/2,startY=Math.max(20,(h-intro.offsetHeight)/2-10)
@@ -27,19 +58,17 @@ export function splitView(home,reduced){
   const roomBelow=h-startY-intro.offsetHeight
   ink.hidden=roomBelow<68
   const distance=w-works.offsetLeft
-  const photoSize=mobile?55:small?44:Math.min(78,side*.29)
+  const photoSize=small?44:Math.min(78,side*.29)
   const photoScale=photoSize/photo.offsetHeight
-  const offset=mobile?photoSize+15:0
-  const nameY=mobile?4:photoSize+(small?10:19)
-  const size=Math.min(1,(side-offset)/name.offsetWidth)
-  const roleY=nameY+name.offsetHeight*size+(mobile?4:7)
-  const roleSize=Math.min(.91,(side-offset)/role.offsetWidth)
+  const nameY=photoSize+(small?10:19)
+  const size=Math.min(1,side/name.offsetWidth)
+  const roleY=nameY+name.offsetHeight*size+7
+  const roleSize=Math.min(.91,side/role.offsetWidth)
   const socialY=roleY+role.offsetHeight*roleSize+11
   const nameTop=name.offsetTop,roleTop=role.offsetTop
   const copyTop=copy.offsetTop,socialTop=socials.offsetTop
   const positions=links.map(a=>[a.offsetLeft,a.offsetTop])
   const narrow=w<885,edge=startX+contentWidth
-  const decals=[bloom,pointer,bolt]
   const stickerLayout=decals.map((el,i)=>{
    const {width,height}=el.getBoundingClientRect()
    const style=getComputedStyle(el)
@@ -64,26 +93,22 @@ export function splitView(home,reduced){
    const p=reduced.matches?Number(y>=dock):clamp((y-lead)/(dock-lead))
    const t=ease(p)
    const introY=startY-Math.min(lead,y)
-   const fade=mobile ? 1-range(t,.04,.38) : 1-range(t,.27,.71)
+   const fade=1-range(t,.27,.71)
    ink.style.opacity=1-range(t,0,.26)
    ink.style.transform='translateY('+(-24*t)+'px)'
    const fold=range(t,.6,1)
    const bodyScale=mix(1,Math.min(1,side/contentWidth),t)
    move(intro,mix(startX,targetX,t),mix(introY,targetY,t))
-   // Give the portrait its space before the mobile name rises beside it.
-   const tuck=mobile?range(t,0,.5):t
-   const rise=mobile?range(t,.31,1):t
-   const shift=offset*tuck
-   move(photo,0,0,mix(1,photoScale,tuck))
-   move(name,shift,(nameY-nameTop)*rise,mix(1,size,tuck))
-   move(role,shift,(roleY-roleTop)*rise,mix(1,roleSize,tuck))
+   move(photo,0,0,mix(1,photoScale,t))
+   move(name,0,(nameY-nameTop)*t,mix(1,size,t))
+   move(role,0,(roleY-roleTop)*t,mix(1,roleSize,t))
    copy.style.opacity=fade
    copy.inert=fade<.4
-   move(copy,0,(socialY-copyTop)*rise,bodyScale)
-   const hideIcons=mobile||small
+   move(copy,0,(socialY-copyTop)*t,bodyScale)
+   const hideIcons=small
    socials.style.opacity=hideIcons?fade:1
    socials.inert=hideIcons&&fade<.4
-   const flowY=mix(copyTop,socialY,rise)+(socialTop-copyTop)*bodyScale
+   const flowY=mix(copyTop,socialY,t)+(socialTop-copyTop)*bodyScale
    links.forEach((a,i)=>{
     const [left,up]=positions[i]
     a.style.clipPath=fade?'none':'inset(0 calc(100% - 25px) 0 0)'
@@ -98,14 +123,12 @@ export function splitView(home,reduced){
     move(el,x,introY+y-away*24,1-away*.24,[13,-12,9][i]*(1+away))
    })
    photo.classList.toggle('docked',t>.12)
-   // On phones the gallery tracks below the moving name rather than crossing it.
-   const slide=mobile?range(t,.22,1):t
    const showChat=range(t,.38,1)
-   works.style.opacity=range(slide,0,.42)
-   works.inert=slide<.84
+   works.style.opacity=range(t,0,.42)
+   works.inert=t<.84
    chat.style.opacity=showChat
    chat.inert=showChat<.85
-   move(works,distance*(1-slide),mobile?(introY+copyTop)*(1-rise):0)
+   move(works,distance*(1-t),0)
    move(chat,0,52*(1-showChat))
   }
   sync()
@@ -120,12 +143,13 @@ export function splitView(home,reduced){
   move(strip,0,-offset)
  }
  function sync(){
+  if(native)return
   previous=undefined
   position=scrollY
   paint(position)
  }
  function draw(){
-  if(!frame&&!home.hidden)frame=requestAnimationFrame(update)
+  if(!native&&!frame&&!home.hidden)frame=requestAnimationFrame(update)
  }
  function update(time){
   frame=0
@@ -146,7 +170,7 @@ export function splitView(home,reduced){
  // The clipped stack has no scrollbar of its own. Keep tabbed links in view.
  rail.addEventListener('focusin',e=>{
   const item=e.target.closest('.projectSlide')
-  if(!item||!e.target.matches(':focus-visible'))return
+  if(native||!item||!e.target.matches(':focus-visible'))return
   // The browser may also scroll the document as part of focusing the link.
   // Align it after that default action, using the same framing as the first item.
   const link=e.target
@@ -165,5 +189,5 @@ export function splitView(home,reduced){
  reduced.addEventListener('change',measure)
  measure()
  document.fonts.ready.then(measure)
- return {draw,sync,get dock(){return dock}}
+ return {draw,sync,get native(){return native},get dock(){return dock}}
 }
