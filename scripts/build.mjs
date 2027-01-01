@@ -3,6 +3,7 @@
 import {build, transform} from 'esbuild'
 import {cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs'
 
+const dataUrl = (path, type) => 'data:image/' + type + ';base64,' + readFileSync(path).toString('base64')
 const read = path => readFileSync(path.split('?')[0], 'utf8')
 let html = read('index.html')
 const styles = [], entries = []
@@ -28,6 +29,14 @@ const js = await build({
 html = html
   .replace('</head>', () => '<style>' + css.code + '</style>\n</head>')
   .replace('</body>', () => '<script type="module">' + js.outputFiles[0].text + '</script>\n</body>')
+
+// The photo and its CSS mask must both be ready when the splats clear.
+// The smaller WebP mask preserves the PNG's alpha channel exactly.
+html = html
+  .replace(/<link rel="preload" as="image" href="assets\/kemi-[^"]+"[^>]*>/g, '')
+  .replace('assets/kemi-matte-small.png', dataUrl('assets/portrait-mask.webp', 'webp'))
+  .replace('draggable="false" src="assets/kemi-small.jpeg"', 'draggable="false" src="' + dataUrl('assets/kemi-small.jpeg', 'jpeg') + '"')
+  .replace('<img src="blossom.svg"', '<img src="' + dataUrl('blossom.svg', 'svg+xml') + '"')
 
 mkdirSync('dist', {recursive: true})
 for (const name of readdirSync('.')) {
