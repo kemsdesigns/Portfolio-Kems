@@ -1,4 +1,4 @@
-import {gridImage,prepareImages} from './grid-media.js?v=1'
+import {gridImage,prepareImages} from './grid-media.js?v=2'
 import {decal} from './stickers.js?v=explore1'
 // Pair each dashboard with a supporting task from the same product.
 const covers={

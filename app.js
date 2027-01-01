@@ -1,8 +1,8 @@
 import {divider} from './divider.js?v=loops1'
 import {closing,setupClosing} from './closing.js?v=touch4'
 import {setupSections} from './sections.js?v=touch4'
-import {setupGallery} from './gallery.js?v=media1'
-import {interlude,setupReading,setupServiceDrop} from './interlude.js?v=media1'
+import {setupGallery} from './gallery.js?v=media2'
+import {interlude,setupReading,setupServiceDrop} from './interlude.js?v=media2'
 import {encore} from './encore.js?v=press7'
 import {companyLink} from './about.js?v=media1'
 import {render,projects,stories,disposeChapters} from './pages.js?v=media1'
@@ -15,7 +15,7 @@ const sectionLinks=[...document.querySelectorAll('nav a,.contact')]
 import {stickers} from './stickers.js?v=explore1'
 import {splitView} from './split.js?v=touch4'
 import {setupChat} from './ask.js?v=media1'
-import {projectStrip,setupCoverMotion} from './work.js?v=media1'
+import {projectStrip,setupCoverMotion} from './work.js?v=media2'
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 // Retry interrupted local or network transfers without blocking the rest of the page.

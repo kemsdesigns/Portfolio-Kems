@@ -1,6 +1,6 @@
-import {gridImage,prepareImages} from './grid-media.js?v=1'
+import {gridImage,prepareImages} from './grid-media.js?v=2'
 import {divider} from './divider.js?v=loops1'
-import {posterRow,setupPosters} from './poster-row.js?v=media1'
+import {posterRow,setupPosters} from './poster-row.js?v=media2'
 import {artwork} from './gallery-data.js?v=candy2'
 import {decal,inlineStickers} from './stickers.js?v=explore1'
 import {drops} from './drop-art.js'
@@ -73,6 +73,10 @@ export function setupGallery(section,reduced){
  function sync(movie){
   if(!visible.has(movie)||!movie.isConnected||reduced.matches||viewer.open||document.hidden){
    movie.pause()
+   // Pausing by itself can leave a large download running. Only retain
+   // nearby clips that have already buffered to the end.
+   const loaded=movie.buffered
+   if(!loaded.length||loaded.end(loaded.length-1)<movie.duration-.1)release(movie)
    return
   }
   if(!movie.hasAttribute('src')){
@@ -85,12 +89,12 @@ export function setupGallery(section,reduced){
   visible.forEach(sync)
  }
  const previews=new IntersectionObserver(entries=>{
-  for(const {target,isIntersecting} of entries){
-   if(isIntersecting&&target.isConnected)visible.add(target)
+  for(const {target,intersectionRatio} of entries){
+   if(intersectionRatio>=.1&&target.isConnected)visible.add(target)
    else visible.delete(target)
    sync(target)
   }
- })
+ },{threshold:.1})
  // Keep nearby videos ready for a short scroll back, then free the decoder
  // and stop any outstanding transfer once a clip is more than a screen away.
  const nearby=new IntersectionObserver(entries=>{

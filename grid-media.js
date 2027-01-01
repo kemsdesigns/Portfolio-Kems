@@ -14,7 +14,15 @@ export function prepareImages(root){
   for(const {target,isIntersecting} of entries){
    if(!isIntersecting)continue
    observer.unobserve(target)
-   target.src=target.dataset.thumb
+   // Do not replace the displayed image until its replacement is decoded.
+   const image=new Image()
+   image.fetchPriority='high'
+   image.src=target.dataset.thumb
+   image.decode().then(()=>{
+    if(target.isConnected)target.src=image.src
+   }).catch(()=>{
+    if(target.isConnected)target.src=target.dataset.original
+   })
    delete target.dataset.thumb
   }
  },{rootMargin:'1200px 900px'})
