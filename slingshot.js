@@ -3,26 +3,20 @@ import {drops} from './drop-art.js'
 import {prepareSound,loadSample,playSample} from './sound.js?v=phone2'
 
 const clamp=n=>Math.max(0,Math.min(1,n))
-function smooth(n){
- const t=clamp(n)
- return t*t*(3-2*t)
-}
+const mix=(a,b,t)=>a+(b-a)*t
+const easeOut=t=>1-(1-clamp(t))**3
+const ease=t=>t<.5?4*clamp(t)**3:1-4*(1-clamp(t))**3
+const bowl=u=>Math.sin(Math.PI*clamp(u))**1.5
+const countTime=1450,holdTime=140,pullTime=310,flightTime=990
 
-// The string and its cargo share the same curve. As the load increases,
-// open the loops in the middle and let the ends hold their shape.
-function cordPath(width,base,sag,tension){
- const pitch=64
- const point=(x,y)=>{
-  const weight=Math.sin(Math.PI*x/width)**2
-  const h=1-.62*weight*tension
-  return x.toFixed(1)+' '+(base+sag*weight+y*h).toFixed(1)
- }
- let d='M'+point(-pitch,0)
- for(let x=-pitch;x<width;x+=pitch){
-  const p=(dx,y)=>point(x+dx,y)
-  d+=' C'+p(18,-9)+' '+p(43,-27)+' '+p(30,-26)
-  d+=' C'+p(13,-25)+' '+p(21,12)+' '+p(45,7)
-  d+=' Q'+p(55,5)+' '+p(64,0)
+// Last frame matches the actual 64px loops in divider.js.
+function cordPath(width,base,sag){
+ const point=(x,y)=>x+' '+(base+y+sag*bowl(x/width)).toFixed(1)
+ let d='M'+point(0,0)
+ for(let x=0;x<width;x+=64){
+  d+=' C'+point(x+18,-9)+' '+point(x+43,-27)+' '+point(x+30,-26)
+  d+=' C'+point(x+13,-25)+' '+point(x+21,12)+' '+point(x+45,7)
+  d+=' Q'+point(x+55,5)+' '+point(x+64,0)
  }
  return d
 }
@@ -30,147 +24,207 @@ function cordPath(width,base,sag,tension){
 function intro(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const width=innerWidth,height=innerHeight
- const narrow=width<height*.95
- const size=Math.min(width*(narrow ? .155 : .082),height*.12,144)
- const base=height*.735
- const depth=height*(narrow ? .15 : .125)
- const duration=reduced.matches?420:1150
- const release=duration+35
- const end=release+(reduced.matches?100:560)
+ const narrow=width<700
+ const size=Math.min(narrow?50:78,width*.136,height*.142)
+ const base=height*.69+30,depth=height*.125
  const screen=document.createElement('button')
  screen.type='button'
  screen.id='slingIntro'
- screen.setAttribute('aria-label','Skip intro')
+ screen.setAttribute('aria-label','Launch stickers')
  screen.style.setProperty('--cutout',size+'px')
  screen.innerHTML='<span class="slingBackdrop"></span><svg class="slingCord" aria-hidden="true"><path/></svg><span class="slingPercent" aria-hidden="true"><span>0</span><small>%</small></span>'
  const background=screen.querySelector('.slingBackdrop')
  const cord=screen.querySelector('path')
  const counter=screen.querySelector('.slingPercent')
  const number=counter.firstElementChild
- const art=[...inlineStickers,...drops]
- // Stagger the drops across the span, filling a second row only once
- // the lower stickers have landed. The centre stays open for the number.
- const order=narrow?[0,3,6,9,10,11,1,7,4,8,12,2,5]:
-  [0,3,6,9,10,13,16,19,1,7,4,8,11,14,17,20,2,5,12,15,18,21]
- const columns=narrow?7:12
- const span=Math.min(width*.55,(columns-1)*size*.66)
- const pieces=order.map((id,i)=>{
-  const el=document.createElement('span')
-  el.className='slingPiece'
-  el.innerHTML=art[id].replaceAll('decal-','decal-sling-')
-  screen.insertBefore(el,counter)
-  const upper=i>=columns
-  const slots=upper?order.length-columns:columns
-  // Coprime strides scatter each row without dropping two onto one slot.
-  const col=(i*(slots===10?3:5)+1)%slots
-  const lane=(col-(slots-1)/2)/(columns-1)
-  const impact=245+720*i/(order.length-1)
-  return {el,lane,upper,impact,turn:Math.sin(i*20.1)*21,
-   arc:Math.sin(i*8.25+1.8),lag:(i*43)%83,
-   drift:Math.sin(i*5.4)*.18,flight:295+35*Math.cos(i*2.3),spin:i%2?1:-1}
- })
  const events=new AbortController()
  const options={signal:events.signal}
- let frame,backup,timeout,lastSound=-100,launched=false,landing=base
+ const reveals=[]
+ let frame,backup,timeout,removed=false
  function remove(){
+  if(removed)return
+  removed=true
   cancelAnimationFrame(frame)
   clearTimeout(backup)
   clearTimeout(timeout)
   events.abort()
+  for(const animation of reveals)animation.cancel()
   screen.remove()
  }
- function skip(){
-  if(!reduced.matches)playSample('portrait-pop',1.18,.48)
-  remove()
+ if(reduced.matches){
+  screen.setAttribute('aria-label','Skip intro')
+  screen.replaceChildren(background)
+  screen.onclick=remove
+  document.body.prepend(screen)
+  timeout=setTimeout(remove,220)
+  background.animate({opacity:[1,0]},200).onfinish=remove
+  return
  }
- screen.onclick=skip
- window.addEventListener('keydown',e=>{
-  if(e.key==='Tab'){remove();return}
-  if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();skip()}
- },options)
- window.addEventListener('hashchange',remove,options)
- window.addEventListener('pagehide',remove,options)
- window.addEventListener('orientationchange',remove,options)
- screen.addEventListener('wheel',remove,{passive:true,...options})
- screen.addEventListener('touchmove',remove,{passive:true,...options})
- reduced.addEventListener('change',remove,options)
- document.body.prepend(screen)
- if(!reduced.matches){
-  prepareSound()
-  loadSample('candy-drop')
-  loadSample('portrait-pop')
+
+ // These three paper cutouts become the existing hero stickers.
+ const homes={ink:'pointer',spark:'bolt',petal:'bloom'}
+ const art=[...inlineStickers,...drops].slice(0,narrow?13:22)
+ const pieces=art.map((svg,i)=>{
+  const el=document.createElement('span')
+  el.className='slingPiece'
+  el.innerHTML=svg.replaceAll('decal-','decal-sling-')
+  screen.insertBefore(el,counter)
+  const home=homes[el.firstElementChild.classList.item(1)]
+  const lane=(i+.5)/art.length-.5
+  // Visit lanes out of order, alternating rows so the pile interlocks.
+  const slot=(i*7+3)%art.length
+  return {el,home,lane,row:i%2,angle:i*37%50-25,impact:countTime*(.2+.7*slot/art.length)}
+ })
+
+ // Fan out across the entire screen, including the lower corners. Give each
+ // flying piece a distinct vanishing point so they pass the viewer in waves.
+ const fliers=pieces.filter(p=>!p.home)
+ const rows=narrow?4:3,cols=Math.ceil(fliers.length/rows)
+ fliers.forEach((piece,i)=>{
+  const col=Math.floor(i/rows),row=i%rows
+  const stripe=(col-row+rows*2)%rows
+  piece.u=.5+.86*((col+.5+((2*row+col)%3-1)*.22)/cols-.5)
+  piece.v=.06+.8*(stripe+(col%2 ? .65 : .35))/rows
+  piece.lag=(i*5%7)*.018
+  piece.spin=i%2?1:-1
+ })
+
+ let endY,launched=false,pulled=false,lastSound=-100
+ function release(){
+  launched=true
+  const line=document.querySelector('.introLine')?.getBoundingClientRect()
+  endY=line?.height?Math.min(height+48,line.top+30):height+48
+  for(const piece of pieces){
+   if(!piece.home)continue
+   const target=document.querySelector('.pinboard>.'+piece.home)
+   if(!target)return remove()
+   const rect=target.getBoundingClientRect()
+   const matrix=new DOMMatrixReadOnly(getComputedStyle(target).transform)
+   piece.target={x:rect.left+rect.width/2,y:rect.top+rect.height/2,
+    size:parseFloat(getComputedStyle(target).width)/size,angle:Math.atan2(matrix.b,matrix.a)*180/Math.PI}
+  }
+  playSample('portrait-pop',.93,.8)
+  // Animate translate independently of the transforms set by splitView.
+  const hero=document.querySelectorAll('header,#hello>.portrait,#hello>h1,#hello>.role,#hello>.introCopy,#hello>.elsewhere')
+  hero.forEach((el,i)=>reveals.push(el.animate(
+   [{opacity:0,translate:i?'0 18px':'none'},{opacity:1,translate:'none'}],
+   {duration:480,delay:180+45*i,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}
+  )))
+ }
+ function place(piece,x,y,angle,scale=1,opacity=1){
+  const style=piece.el.style
+  style.transform='translate3d('+(x-size/2)+'px,'+(y-size/2)+'px,0) rotate('+angle+'deg) scale('+scale+')'
+  style.opacity=opacity
+ }
+ function rest(piece,sag){
+  const weight=clamp(sag/depth)
+  const u=.5+piece.lane*.88*(1-.42*weight)
+  return [u*width,base+sag*bowl(u)-size*(.29+piece.row*.5*weight)]
+ }
+ function collect(ms){
+  // Each impact adds weight and a short damped vibration to the line.
+  let weight=0
+  for(const piece of pieces){
+   const s=(ms-piece.impact)/1000
+   if(s>0)weight+=1-Math.exp(-5*s)*Math.cos(15*s)
+  }
+  const sag=depth*weight/pieces.length
+  cord.setAttribute('d',cordPath(width,base,sag))
+  for(const piece of pieces){
+   const age=ms-piece.impact
+   const fall=clamp(1+age/(countTime*.18))
+   const [x,y]=rest(piece,sag)
+   if(age<0){
+    const origin=width*(.5+.88*piece.lane)
+    place(piece,mix(origin,x,fall),mix(-size,y,fall*fall),piece.angle-130*(1-fall))
+   }else{
+    if(!piece.landed){
+     piece.landed=true
+     if(age<90&&ms-lastSound>72){
+      lastSound=ms
+      playSample('candy-drop',1.04+piece.lane*.35,.38)
+     }
+    }
+    const s=age/1000
+    const bounce=Math.abs(Math.sin(s*11))*Math.min(30,size*.52)*Math.exp(-6*s)
+    place(piece,x,y-bounce,piece.angle+14*Math.exp(-5*s)*Math.sin(s*16))
+   }
+  }
+ }
+ function fling(piece,progress,x,y){
+  if(piece.target){
+   const dest=piece.target
+   const t=easeOut(progress),arc=Math.sin(t*Math.PI)
+   place(piece,mix(x,dest.x,t),mix(y,dest.y,t)-height*.16*arc,
+    mix(piece.angle+360,dest.angle,t),mix(1,dest.size,t)+.9*arc)
+   return
+  }
+  const t=clamp((progress-piece.lag)*1.125)
+  const fan=easeOut(t/.62)
+  const zoom=clamp((t-.3)/.7)**2.6
+  const px=mix(x,piece.u*width,fan),py=mix(y,piece.v*height,fan)
+  place(piece,px+(px-width*.5)*zoom*1.9,py+(py-height*.47)*zoom*1.9,
+   piece.angle+piece.spin*(70*fan+80*zoom),1+fan*.45+zoom*4.2,clamp((1-t)/.14))
  }
  const start=performance.now()
- timeout=setTimeout(remove,end+250)
+ let pullAt=countTime+holdTime
  function tick(){
   clearTimeout(backup)
   cancelAnimationFrame(frame)
   const ms=performance.now()-start
-  if(ms>=end)return remove()
-  const after=Math.max(0,ms-release)
-  const fade=reduced.matches?smooth(after/100):smooth((after-85)/175)
-  number.textContent=Math.min(100,Math.floor(ms*100/duration))
-  if(reduced.matches){
-   screen.style.opacity=1-fade
+  const pull=ms-pullAt,air=pull-pullTime
+  if(air>=flightTime)return remove()
+  if(pull<0){
+   number.textContent=Math.min(100,Math.floor(ms*100/countTime))
+   collect(ms)
   }else{
-   if(after&&!launched){
-    launched=true
-    // Meet the real divider, which may sit below the fold on a phone.
-    const line=document.querySelector('.introLine')?.getBoundingClientRect()
-    landing=line?.height?Math.min(height+50,line.top+30):height+50
-    screen.style.pointerEvents='none'
-    playSample('portrait-pop',.93,.78)
+   if(!pulled){
+    pulled=true
+    number.textContent='100'
+    playSample('portrait-stretch',3.25,.52)
+    counter.animate([{opacity:1},{opacity:0,transform:'translateY(-14px)'}],
+     {duration:200,easing:'ease-out',fill:'forwards'})
    }
-   background.style.opacity=1-fade
-   counter.style.opacity=1-smooth(after/115)
-  }
-  const load=reduced.matches?1:smooth((ms-180)/(duration-180))
-  // The band overshoots, rebounds, then settles along the hero divider.
-  const spring=reduced.matches?1:Math.cos(after/57)*Math.exp(-after/145)
-  const sag=depth*load*spring*(1-smooth((after-155)/60))
-  const rest=base+(landing-base)*smooth(after/215)
-  cord.setAttribute('d',cordPath(width,rest,sag,load*Math.max(0,spring)))
-  if(after>=215&&!screen.classList.contains('settled'))screen.classList.add('settled')
-  for(const piece of pieces){
-   const {el,lane,upper,impact,turn,drift,flight,spin,arc,lag}=piece
-   const age=reduced.matches?600:ms-impact
-   const fall=clamp(1+age/flight)
-   const approach=1-fall
-   const distance=lane*span*(1.36-.36*load)
-   const basin=base+sag*Math.cos(Math.PI*distance/width)**2
-   const bounce=age<0?0:Math.abs(Math.sin(age/42))*Math.exp(-age/95)
-   // Start near-centre pieces on either side of the digits. They glide
-   // inward only on the last part of the fall, below the readout.
-   const side=Math.sign(lane)||spin
-   const clearance=Math.min(width*.3,size*.65+Math.max(64,height*.1))
-   const offset=Math.max(0,clearance-Math.abs(distance))
-   let x=width/2+distance+side*offset*smooth(approach*8)+approach*size*drift
-   let y=-size+(basin+size*(upper ? .19 : .72)+size*drift*.45)*fall*fall-size*.65*bounce
-   let angle=turn+spin*approach*95+spin*bounce*18
-   let scale=1+drift*.38
-   if(!reduced.matches&&age>=0&&!piece.landed){
-    piece.landed=true
-    if(age<100&&ms-lastSound>76){
-     lastSound=ms
-     playSample('candy-drop',1.05+drift,.36)
-    }
+   const load=depth*(1+.45*ease(pull/pullTime))
+   if(air<0){
+    cord.setAttribute('d',cordPath(width,base,load))
+    for(const piece of pieces)place(piece,...rest(piece,load),piece.angle)
+   }else{
+    if(!launched)release()
+    if(removed)return
+    const travel=ease((air-80)/780)
+    const sag=load*Math.exp(-air*.0055)*Math.cos(air*.019)
+    cord.setAttribute('d',cordPath(width,mix(base,endY,travel),sag))
+    background.style.opacity=1-clamp((air-140)/260)
+    if(air>=400)screen.style.pointerEvents='none'
+    for(const piece of pieces)fling(piece,air/flightTime,...rest(piece,load))
    }
-   if(after&&!reduced.matches){
-    const fly=clamp((after-lag)/(395+drift*250))
-    x+=width*(lane*1.5+arc*.26)*fly
-    y-=height*fly*(1.29+arc*.34)-height*.24*fly*fly
-    angle+=spin*fly*125
-    scale*=1+fly*fly*1.65
-    el.style.opacity=1-smooth((fly-.68)/.32)
-   }
-   el.style.transform='translate3d('+(x-size/2)+'px,'+(y-size/2)+'px,0) rotate('+angle+'deg) scale('+scale+')'
   }
   frame=requestAnimationFrame(tick)
-  // WebKit can defer animation frames during a cold load.
   backup=setTimeout(tick,80)
  }
+ // A tap fast-forwards the count, never the spring or the landing.
+ function launch(){
+  if(pulled||removed)return
+  prepareSound()
+  pullAt=performance.now()-start
+  tick()
+ }
+ screen.onclick=launch
+ window.addEventListener('keydown',e=>{
+  if(e.key==='Tab'||e.key==='Escape'){remove();return}
+  if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat&&!launched){e.preventDefault();launch()}
+ },options)
+ window.addEventListener('hashchange',remove,options)
+ window.addEventListener('pagehide',remove,options)
+ window.addEventListener('orientationchange',remove,options)
+ window.addEventListener('scroll',remove,{passive:true,...options})
+ screen.addEventListener('wheel',remove,{passive:true,...options})
+ reduced.addEventListener('change',remove,options)
+ document.body.prepend(screen)
+ prepareSound()
+ for(const clip of ['candy-drop','portrait-stretch','portrait-pop'])loadSample(clip)
+ timeout=setTimeout(remove,countTime+holdTime+pullTime+flightTime+250)
  tick()
 }
-
-// Shared links, including the typewriter itself, open immediately.
 if(['','#/'].includes(location.hash))intro()
