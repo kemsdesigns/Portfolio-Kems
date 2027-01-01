@@ -53,9 +53,21 @@
 }
 #landing #play{
  --game-gap:clamp(8px,3svh,40px);
+ --guide-height:clamp(34px,5svh,52px);
  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;
  width:100%;padding:var(--game-gap) 0;overflow:clip
 }
+.typeGuide{
+ display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.2vw,18px);
+ min-height:var(--guide-height);padding-bottom:10px;
+ font:400 clamp(13px,3.6vw,18px)/1.25 Aeonik;letter-spacing:-.025em;color:var(--ink)
+}
+.typeGuide [role=timer]{
+ display:inline-flex;align-items:center;gap:.28em;
+ font:600 1em/1 ui-monospace,monospace;letter-spacing:-.055em;color:var(--reading-ink)
+}
+#typeHint{cursor:pointer}
+.typeGuide svg{width:1.24em;height:1.24em}
 .stickerDesk,.machine{position:relative;aspect-ratio:1.43;isolation:isolate}
 .stickerDesk{width:94%;margin:32px auto 0;min-height:300px}
 .stickerDesk button{position:absolute;top:0;left:0;translate:-50% -50%;width:20%;aspect-ratio:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;border-radius:50%}
@@ -67,7 +79,7 @@
 .machine{
  /* Use the transparent edges of the 1430 x 1000 render on phones.
     Leave the sticky header and the controls in view on shorter screens. */
- width:min(101%,1430px,calc((100svh - var(--header) - 2 * var(--game-gap)) * 1.43));
+ width:min(101%,1430px,calc((100svh - var(--header) - 2 * var(--game-gap) - var(--guide-height)) * 1.43));
  container-type:inline-size;cursor:text
 }
 .machinePrint,.machine canvas,.machine input{position:absolute;inset:0;display:block;width:100%;height:100%}

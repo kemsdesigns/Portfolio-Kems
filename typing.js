@@ -15,8 +15,42 @@ function pressSounds(){
 export function setupGame(panel,reduced){
  const field=panel.querySelector('input'),paper=panel.querySelector('.paperText')
  const status=panel.querySelector('[role=status]')
+ const hint=panel.querySelector('#typeHint')
+ const clock=panel.querySelector('[role=timer] span')
+ const ring=panel.querySelector('.typeRing')
  const canvas=panel.querySelector('canvas')
  let deck=words.slice(0,5),round=0,index=0,state='ready',machine,sound
+ const limit=20000
+ let remaining=limit,deadline=0,tick
+ const finished=()=>state==='won'||state==='lost'||state==='timeout'
+ function displayTime(){
+  const seconds=Math.ceil(remaining/1000)
+  clock.textContent='0:'+String(seconds).padStart(2,'0')
+  ring.style.strokeDashoffset=1-seconds/(limit/1000)
+ }
+ // Share one deadline across all five words. Focus alone doesn't start it.
+ function updateTime(){
+  clearTimeout(tick)
+  if(!deadline)return
+  remaining=Math.max(0,deadline-performance.now())
+  displayTime()
+  if(!remaining){
+   deadline=0
+   state='timeout'
+   show()
+  }else if(state!=='playing'||document.hidden||!inView()){
+   deadline=0
+  }else{
+   tick=setTimeout(updateTime,Math.ceil(remaining%1000||1000))
+  }
+ }
+ function syncTime(){
+  if(!deadline&&state==='playing'&&remaining<limit&&!document.hidden&&inView()){
+   deadline=performance.now()+remaining
+  }
+  updateTime()
+ }
+ document.addEventListener('visibilitychange',syncTime)
  const lazy=new IntersectionObserver(([entry])=>{
   if(!entry.isIntersecting)return
   lazy.disconnect()
@@ -28,24 +62,28 @@ export function setupGame(panel,reduced){
  lazy.observe(panel)
  function show(){
   const word=deck[round]
-  const over=state==='won'||state==='lost'
   const correct=document.createElement('b')
   correct.textContent=word.slice(0,index)
   paper.replaceChildren(correct,word.slice(index))
   field.setAttribute('aria-label','Type '+word)
-  if(over){
+  if(finished()){
    canvas.parentElement.dataset.result=state
-   status.textContent=state==='won'?'Five perfect words. Press Enter to play again.':'Typo. Press Enter to try again.'
+   const result=state==='won'?'All 5 correct!':state==='timeout'?'Time’s up!':'Typo!'
+   hint.textContent=result+(desktop.matches?' Press Enter to replay.':' Tap to replay.')
+   status.textContent=hint.textContent
   }else{
    delete canvas.parentElement.dataset.result
-   if(index===0)status.textContent='Word '+(round+1)+' of 5. Type '+word
+   hint.textContent=!desktop.matches&&document.activeElement!==field?'Tap to type 5 words. No typos!':'Type all 5 words without a typo.'
+   if(index===0)status.textContent='Word '+(round+1)+' of 5. Type '+word+(round===0?' You have '+limit/1000+' seconds.':'')
   }
  }
  function start(){
-  if(state==='won'||state==='lost'){
+  if(finished()){
    const pool=words.slice()
    deck=Array.from({length:5},()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0])
    round=index=0
+   remaining=limit
+   displayTime()
    machine?.feed()
   }
   state='playing'
@@ -54,6 +92,8 @@ export function setupGame(panel,reduced){
  function accept(letter){
   if(!/^[a-z]$/.test(letter))return
   if(state!=='playing')return
+  if(!deadline)deadline=performance.now()+remaining
+  if(performance.now()>=deadline){updateTime();return}
   sound??=pressSounds()
   sound(false)
   machine?.press(letter)
@@ -65,6 +105,7 @@ export function setupGame(panel,reduced){
    if(round===4)state='won'
    else{round++;index=0;machine?.feed()}
   }
+  updateTime()
   show()
  }
  // The prompt reaches the viewport well before the middle of the keyboard.
@@ -94,6 +135,7 @@ export function setupGame(panel,reduced){
  function observePaper(){
   visibility?.disconnect()
   visibility=new IntersectionObserver(()=>{
+   syncTime()
    if(!inView()){
     if(document.activeElement===field)field.blur()
     return
@@ -125,7 +167,7 @@ export function setupGame(panel,reduced){
   const opening=openingTap
   openingTap=false
   if(state!=='playing'){start();return}
-  if(opening)return
+  if(opening||!e.detail)return
   const key=machine?.letterAt(e.offsetX/field.clientWidth,e.offsetY/field.clientHeight)
   if(key)accept(key)
  }
@@ -146,5 +188,7 @@ export function setupGame(panel,reduced){
   }
  }
  field.onpaste=e=>e.preventDefault()
+ desktop.addEventListener('change',show)
+ displayTime()
  show()
 }

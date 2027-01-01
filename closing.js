@@ -61,11 +61,22 @@ export function closing(){
     `<button type="button" aria-label="${name}" style="--tilt:${tilt}deg">${print('dream-'+name,...art)}</button>`).join('')}</div>
  </section>
  <section id="play" class="typing" aria-label="Typing game">
+   <div class="typeGuide">
+    <span role="timer" aria-label="Time remaining">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M10 2h4m-2 0v3m6 2 1.5-1.5M12 9v4l2 1"/>
+      <circle cx="12" cy="13.5" r="8.5" opacity=".25"/>
+      <circle class="typeRing" cx="12" cy="13.5" r="8.5" pathLength="1" stroke-dasharray="1" transform="rotate(-90 12 13.5)"/>
+     </svg>
+     <span></span>
+    </span>
+    <label id="typeHint" for="typeEntry"></label>
+   </div>
    <div class="machine">
     <img class="machinePrint" src="assets/grid/study-typewriter.webp" alt="" width="700" height="490">
     <canvas aria-hidden="true"></canvas>
     <div class="paperText" aria-hidden="true"></div>
-    <input type="text" aria-label="Type the word on the paper" aria-describedby="typeStatus" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+    <input id="typeEntry" type="text" aria-label="Type the word on the paper" aria-describedby="typeHint typeStatus" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
    </div>
    <span role="status" id="typeStatus"></span>
  </section>
