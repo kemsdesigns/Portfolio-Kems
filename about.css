@@ -1,0 +1,30 @@
+.inlineTool,.companyLink{display:inline-flex;align-items:center;gap:.24em;vertical-align:baseline;white-space:nowrap;font-weight:500;color:var(--ink)}
+.aboutPage :is(.inlineTool,.companyLink) img,.profileBio .inlineTool img{width:1em;height:1em;object-fit:contain;align-self:center;border-radius:0}
+.aboutPage .companyLink img{border-radius:20%;width:1.15em;height:1.15em}
+.aboutPage .companyLink img.nx{object-fit:cover;object-position:left}
+.aboutPage .companyLink img.payv3rse,#hello p a img.payv3rse{width:1.55em;height:1em;object-fit:contain;border-radius:0}
+.aboutPage .job .companyLink{gap:.35em}
+a.companyLink:hover{color:var(--reading-ink)}
+#page .aboutPage .job{align-items:baseline}
+#page .aboutPage .job p,#page .expertise p{margin:8px 0 0;text-wrap:pretty;font-size:clamp(17px,1.38vw,20px)}
+.aboutPage .education,.expertise{margin-top:clamp(48px,7vw,100px)}
+.expertise>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:7%;row-gap:clamp(28px,3vw,44px);margin-top:26px}
+.expertise>div>div{border-top:1px solid var(--line);padding-top:25px}
+#page .expertise h3{font-size:clamp(22px,2vw,27px);line-height:1.2}
+.aboutPage .companyLink img.klone{background:#101010;padding:.16em}
+.aboutPage .companyLink img.thoq{background:#fff;padding:.11em}
+[data-theme=dark] .inlineTool.codex img{filter:invert(1)}
+.expertise h3{display:flex;align-items:center;gap:.4em}
+.skillArt{display:inline-flex;align-items:center;flex:none}
+.skillArt .decal{position:static;width:1.3em;rotate:-12deg;filter:drop-shadow(0 2px 2px #20102625)}
+.skillArt .decal+ .decal{rotate:13deg;margin-left:-.15em}
+.talkButton{display:flex;width:fit-content;margin:clamp(36px,5vw,64px) auto 0}
+#aboutContact{display:block;border:none;font-weight:400;margin:clamp(52px,9vw,115px) auto 0;padding:0;scroll-margin-top:24px;outline:none}
+#aboutContact .siteSignature{width:100%;container-type:inline-size}
+#aboutContact .siteSignature a{font-size:16cqw}
+@media(max-width:760px){
+ .expertise>div{grid-template-columns:1fr}
+ .expertise>div>div{padding-top:20px}
+ .aboutPage .job{grid-template-columns:1fr;gap:5px;padding-top:22px}
+ #page .aboutPage .job strong{font-size:17px}
+}

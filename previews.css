@@ -1,0 +1,28 @@
+/* A miniature print of each company homepage, with a folded corner. */
+.companyPeek{
+ position:fixed;z-index:12;pointer-events:none;aspect-ratio:8/5;
+ filter:drop-shadow(0 3px 5px #0003) drop-shadow(0 16px 26px #0004);
+ --lift:9px;--curl:clamp(18px,2vw,26px);
+ opacity:0;visibility:hidden;transform:translateY(var(--lift)) rotate(-4deg) scale(.86);
+ transition:opacity .14s,transform .2s ease-in,visibility 0s .2s
+}
+.companyPeek.below{--lift:-9px}
+.companyPeek.shown{
+ visibility:visible;opacity:1;transform:rotate(-1deg);
+ transition:transform .36s cubic-bezier(.18,.86,.33,1.25)
+}
+.companyPeek img{
+ display:block;width:100%;height:100%;border-radius:14px;
+ background:#fff;border:3px solid #fff;
+ clip-path:polygon(0 0,100% 0,100% calc(100% - var(--curl)),calc(100% - var(--curl)) 100%,0 100%)
+}
+.companyPeek:after{
+ content:"";position:absolute;right:0;bottom:0;width:var(--curl);height:var(--curl);
+ background:linear-gradient(135deg,#ffd6e8 8%,#ff91bf 41%,#d86d9b 49%,transparent 51%);
+ border-top-left-radius:8px;filter:drop-shadow(-2px -2px 3px #5e153c40);
+ transform-origin:bottom right;transform:scale(1.7);transition:transform .38s ease-out
+}
+.companyPeek.shown:after{transform:scale(1)}
+@media(prefers-reduced-motion:reduce){
+ .companyPeek,.companyPeek.shown,.companyPeek:after{transition:none;transform:none}
+}

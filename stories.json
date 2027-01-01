@@ -1,0 +1,1616 @@
+{
+  "experience-os": {
+    "title": "ExperienceOS",
+    "headline": "Planning an event, selling tickets and getting people through the door",
+    "summary": "I designed Gopaddi’s first Planning Deck and built parts of the organiser dashboard, exhibitor portal and guest experience. I followed a ticket from pricing to check-in and payout, and a booth from floor plan to booked meeting. The work connected the decisions an organiser makes before an event with what guests and staff see on the day.",
+    "description": "A guest arrives at the Lagos Creative Festival with a ticket that the scanner rejects. Was it for a different event, or did someone already use it? The person at the entrance has seconds to decide what to do. Their answer depends on what the organiser set up, what the guest bought and what the system recorded at the door.\n\nI was the sole product designer for the original event planning work, from research with hotel teams through the first Planning Deck. As the product grew, I designed and built interfaces across Gopaddi’s Unified Workspace, marketplace and exhibitor portal. I used two journeys to check how the pieces fit together. Could a guest get from a listing to the right entrance with a valid ticket? Could an exhibitor get from an invitation to a meeting at the right booth?",
+    "facts": [
+      [
+        "Role",
+        "Product design & frontend development"
+      ],
+      [
+        "Company",
+        "Gopaddi"
+      ],
+      [
+        "Scope",
+        "Planning Deck, marketplace, exhibitor portal & settlement"
+      ]
+    ],
+    "introFrame": {
+      "file": "gopaddi/event-workspace.png",
+      "caption": "The organiser can check upcoming events, bring in a vendor or start a floor plan from the same workspace."
+    },
+    "sections": [
+      {
+        "label": "Event overview",
+        "title": "What does the organiser need on event day?",
+        "text": [
+          "The guest list lived in a spreadsheet, the setup crew worked from a printed floor plan and changes came through a group chat. Each person knew their own part. The organiser had to piece those updates together while people were arriving.",
+          "I split the overview into decisions the organiser makes during an event. At the top, they can sell a ticket, check someone in or return to the plan. Below that, the ticket tiers show where sales are concentrated. I kept tickets sold and attendees separate because a guest can buy a ticket weeks before anyone scans it.",
+          "The version below also shows why I’d check every inventory state against the same data before release. The remaining ticket count reads zero, the banner says tickets are almost sold out and the sale action is still visible. At a busy entrance I’d replace that combination with a clear sold-out state and give the organiser a way to review capacity."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/event",
+            "caption": "The event overview puts Sell ticket and Check in above separate totals for sales, tickets sold, attendees and remaining tickets."
+          }
+        ]
+      },
+      {
+        "label": "Planning Deck",
+        "title": "Keeping the programme and the team in sync",
+        "text": [
+          "I brought the running order, guest list, RSVPs and room layout into the Planning Deck. From the same plan, a coordinator can move between the schedule, assigned seats and the people working the event. Comments keep a change attached to the plan that prompted it.",
+          "In this programme, registration ends at 10:45 and opening remarks begin at 11. If registration runs late, the organiser can see the fifteen-minute gap and who is due on stage next. I put the host, start time, end time and duration on each row so the organiser can check the effect of a change before editing the next session.",
+          "The organiser needs controls for adding and rearranging sessions. A guest needs to find the next talk. I kept the switch to the attendee view next to Add segment so the organiser can check how the programme reads from the audience’s side."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/programme",
+            "caption": "Day one has six sessions. The numbered rows carry the host and duration, with the attendee view a click away."
+          }
+        ]
+      },
+      {
+        "label": "First release",
+        "title": "Choosing what to include in the first release",
+        "text": [
+          "I prioritised the parts of a plan that changed most often. The first version covered the floor plan, running order, menus, guest lists and RSVPs. With the layout open, a planner could review the seating blocks and aisles, then leave a comment for a colleague working on the same event.",
+          "I deferred individual seat assignments, detailed budgets and vendor coordination. Moving a block of seats is a layout decision. Moving a named guest also means checking their ticket and whether the destination seat is available. Those actions needed their own rules before I could put them in the same editor."
+        ],
+        "frames": [
+          {
+            "file": "floor-plan",
+            "caption": "The planner can review aisles and seating blocks together. Assigning individual guests to tables was a separate piece of work.",
+            "after": 1
+          }
+        ]
+      },
+      {
+        "label": "Event library",
+        "title": "Finding the right event on a busy calendar",
+        "text": [
+          "When a team is running several events at once, the first task is often to pick up an existing plan. I separated upcoming, past and cancelled events so a coordinator could narrow the list before reading the details on every card.",
+          "The sample data repeats a conference name across several cards. That exposes a weakness in relying on the cover photo. An organiser could easily reuse the same artwork for next year’s edition. I’d give the date and venue more space in the next version, especially for a team managing a recurring event.",
+          "Creating an event calls for a different level of detail. I split the form into sections so the organiser can establish the event name and category before working through the dates. A progress indicator helps them see how far they have to go."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "events-os2",
+            "caption": "The original event library. Status tabs narrow the list, and each card holds the date and venue alongside the artwork."
+          },
+          {
+            "after": 3,
+            "file": "events-os1",
+            "caption": "The original creation form with the category menu open. The event overview and timeline each show their own progress."
+          }
+        ]
+      },
+      {
+        "label": "Event setup",
+        "title": "Turning an internal plan into something people can book",
+        "text": [
+          "Once events could reach the marketplace, the setup flow had two audiences. An organiser in Unified Workspace needs to distinguish a venue they can offer for hire from an event they intend to run there. A guest needs a date, location and a clear reason to attend.",
+          "I separated the choice of what to create from the event details. That let me carry the organiser’s information into the listing while keeping operational decisions, such as staff responsibilities and ticket allocations, in the workspace."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "gopaddi/essentials",
+            "caption": "The organiser sets the event details here, before any guest sees the listing."
+          },
+          {
+            "after": 2,
+            "file": "screens/event-page",
+            "caption": "On the guest side, the Lagos Product Summit listing puts the venue, dates and start time together."
+          }
+        ]
+      },
+      {
+        "label": "Private events",
+        "title": "An invitation has to work at the right time",
+        "text": [
+          "A public event can start with a search result. A private one might start with an email forwarded by a colleague. That made visibility, access and the registration window separate decisions in the design.",
+          "I built the invitation view to update as the scheduled opening time passes. If someone opens an invitation a minute early and waits, they can respond when registration begins without having to refresh the page. I also carried the organiser’s theme through the invitation and guest checkout so a guest can recognise the event outside Gopaddi."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "gopaddi/access",
+            "caption": "Public is selected here. Choosing private changes who can get in and how the organiser invites them."
+          }
+        ]
+      },
+      {
+        "label": "Ticket sales",
+        "title": "Selling a ticket at the door",
+        "text": [
+          "Online, the guest can read the listing and choose a ticket at their own pace. At check-in, the organiser might have a queue of people waiting to enter. I added a direct sale flow for walk-ins where the organiser can select a ticket, collect the purchaser’s details, check any requirements and review the order before recording payment.",
+          "The important decision was when to offer a sale at all. I limited that action to the owner of an ongoing event with ticketing enabled and tickets still available. I also worked on which ticket types qualify for a promotion. A discount on general admission shouldn’t quietly change what someone pays for a different tier."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "gopaddi/event-details.png",
+            "caption": "The event view puts the ticket breakdown beside the activity feed. Staff can see which ticket types are running low before they open ticket management."
+          },
+          {
+            "after": 1,
+            "file": "gopaddi/direct-sale",
+            "caption": "At the door, the organiser can start a sale on behalf of a guest."
+          },
+          {
+            "after": 2,
+            "file": "screens/ticket-prices",
+            "caption": "The VIP tier includes priority entry and reserved seating. Its price, quantity and colour can change independently of the Premium tier below."
+          }
+        ]
+      },
+      {
+        "label": "Ticket design",
+        "title": "A ticket changes hands three times",
+        "text": [
+          "An organiser starts with admission rules. A buyer compares the available tiers. At the door, the guest has already paid and a member of staff needs to recognise what the ticket admits them to. I separated the commercial details from the visual treatment so the team could work on the artwork without redefining the offer.",
+          "The template is the reusable part. Event names, dates and ticket types vary. I wanted the guest to recognise the event from its artwork and still be able to read the admission details when the ticket landed in their inbox."
+        ],
+        "frames": [
+          {
+            "file": "ticket-design",
+            "caption": "The same ticket information appears in several layouts. Colour and artwork help the organiser compare treatments.",
+            "after": 1
+          }
+        ]
+      },
+      {
+        "label": "Guest checkout",
+        "title": "The ticket has to survive the trip to the venue",
+        "text": [
+          "At checkout a guest is still comparing options. They need the ticket type, price and what admission covers. By the time they reach the venue, they need to recognise the right event on a phone and bring up the code quickly.",
+          "I worked through ticket templates, the guest checkout and confirmation emails as one sequence. I checked 24 event email templates across different recipient situations. Checking them with the organiser’s artwork exposed a practical constraint. A long event name or a strong background colour still has to leave the essential details readable."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/checkout",
+            "caption": "Before booking, the guest checks the order summary alongside their details."
+          },
+          {
+            "after": 2,
+            "file": "gopaddi/ticket",
+            "caption": "The confirmation email gives the guest a record they can find again on the day."
+          },
+          {
+            "after": 2,
+            "file": "screens/qr",
+            "caption": "At the venue, the guest can open the code for their seat without searching through the email."
+          }
+        ]
+      },
+      {
+        "label": "Exhibitors",
+        "title": "The booth assignment comes before the invitation",
+        "text": [
+          "A booth is a shape on a floor plan, a commitment to an exhibitor and a destination for a visitor. If an organiser sends an invitation too early, the person accepting it can arrive in the portal without a stand to manage.",
+          "I connected booth review, assignment and invitation in that order. The organiser chooses an eligible exhibitor for a particular stand. The invitation then takes the exhibitor through sign-up to the assigned booth in the portal.",
+          "I also built the return journey in the prototype. When the exhibitor completes a simulated payment, the organiser receives a notification and the inventory reflects the payment against that booth. The check I cared about was whether the organiser could identify the paid stand without asking the exhibitor for a receipt."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "gopaddi/booth-setup",
+            "caption": "Selecting a stand on the plan ties the exhibitor’s space to a specific location in the hall."
+          },
+          {
+            "file": "screens/exhibitor",
+            "caption": "The visitor sees the exhibitor’s name, the stand design and separate actions for meeting the team or finding the booth.",
+            "after": 2
+          }
+        ]
+      },
+      {
+        "label": "Matchmaking",
+        "title": "An introduction is only useful if both people can meet",
+        "text": [
+          "I brought the organiser’s matchmaking questions into a themed email form so attendees could share their interests before arriving. Those answers give a guest a reason to look at a particular exhibitor in the directory. The next decision belongs to the exhibitor, who may have only a few windows free between demonstrations.",
+          "I followed the interaction through availability, time selection and confirmation in the scheduling flow. A suggested match, an available slot and a confirmed appointment each make a different promise to a guest. I kept those states distinct throughout the flow."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/match-questions",
+            "caption": "The organiser chooses which questions to ask and which answers are required."
+          },
+          {
+            "after": 1,
+            "file": "screens/interests",
+            "caption": "A visitor can tell exhibitors what they’re building and why they want to meet."
+          },
+          {
+            "after": 2,
+            "file": "gopaddi/matches",
+            "caption": "A visitor chooses a 30-minute meeting with Samuel Marketing. The booking shows Lagos time, Harbour Hall and Booth 6 alongside the available slots."
+          },
+          {
+            "after": 2,
+            "file": "gopaddi/meeting",
+            "caption": "After confirmation, the meeting status replaces the scheduling action. Open Wayfind stays available so the visitor can find Booth 6."
+          }
+        ]
+      },
+      {
+        "label": "Check-in",
+        "title": "A second scan needs a different answer",
+        "text": [
+          "At the entrance, two rejected scans can call for completely different responses. A ticket that has already been used has an admission history. An unrecognised code gives staff no such record. A generic error would leave the person at the door to work out which situation they were handling.",
+          "I put the two rejected scans next to each other to compare what the attendant could learn at a glance. The first result has a timestamp from an earlier admission. The second says the ticket was never issued for the Lagos Creative Festival. The distinction is in the body copy, which is easy to miss in a queue.",
+          "Only a successful admission belongs in the check-in count. That matters later, when the organiser compares tickets issued with people admitted. A second scan of the same ticket should leave that count unchanged."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "gopaddi/duplicate",
+            "caption": "A second scan shows when the ticket was used. Staff can check the earlier entry before letting anyone through.",
+            "pair": "entry"
+          },
+          {
+            "after": 1,
+            "file": "screens/unknown",
+            "caption": "This code was never issued for this event. The attendant can ask for a different ticket and scan again.",
+            "pair": "entry"
+          },
+          {
+            "after": 3,
+            "file": "screens/check-in",
+            "caption": "A valid ticket shows what the guest purchased. Here, staff can hand over a VIP welcome pack and a festival wristband."
+          }
+        ]
+      },
+      {
+        "label": "Settlement",
+        "title": "Reconciling attendance, ticket sales and payouts",
+        "text": [
+          "An organiser can sell every ticket and still have empty seats. I separated registration and attendance from the ticket sales breakdown so a team reviewing an event can see both who signed up and who actually came. A repeat scan should never increase the attendance total.",
+          "For finance, the question changes. How much did we sell, what did the platform deduct and how much are we still owed? I brought the event details into settlements and separated total revenue, fees and pending settlements. A date filter lets the organiser check the same reporting period across those figures.",
+          "The payout status chart separates money already paid from money still processing or pending. The trend chart answers a different question. Did the payout follow the rise in sales? Keeping both views gave the organiser a starting point for investigating a gap before exporting the figures."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "gopaddi/attendance",
+            "caption": "The registration and attendance chart shows 486 registrations and 82 check-ins in this example. Ticket availability is tracked separately for each event."
+          },
+          {
+            "after": 2,
+            "file": "gopaddi/settlement",
+            "caption": "The last 30 days show ₦5.8m in revenue and ₦950,000 pending settlement. The status bars separate paid, processing and pending payouts."
+          }
+        ]
+      }
+    ],
+    "tint": "#cec2ff",
+    "reflection": {
+      "title": "What a second scan taught me about check-in",
+      "text": "I’d change the two rejection messages first. Both screens say “QR code not recognised”, even though one can tell the attendant exactly when the ticket was used. I’d lead with “Already checked in at 6:49 pm” on that screen and “Ticket for a different event” on the other. Then I’d test them side by side with door staff and watch whether they can choose the right next step without opening the guest list."
+    }
+  },
+  "unified-workspace": {
+    "title": "Unified Workspace",
+    "headline": "How one task travels across a company",
+    "summary": "At Gopaddi, the same piece of work can appear on a personal list, a team board and a product roadmap. I designed and built the connections between those views, from creating a space and choosing its members to planning goals, running sprints and reviewing progress. The challenge was keeping ownership clear as people moved between them.",
+    "description": "A designer opens My Work to see what needs attention today. A team lead opens a sprint to see what might slip. A product manager opens the roadmap to check a release. All three can be looking for the same task.\n\nI worked across the structure of Unified Workspace and the frontend shared by its teams. That included setting up spaces, managing members, connecting goals to day-to-day work and giving people consistent controls wherever they picked up a task. I also worked on project budgets, documents, activity and reporting.",
+    "facts": [
+      [
+        "Role",
+        "Product design & frontend development"
+      ],
+      [
+        "Company",
+        "Gopaddi"
+      ],
+      [
+        "Scope",
+        "Spaces, teams, planning & reporting"
+      ]
+    ],
+    "sections": [
+      {
+        "label": "Structure",
+        "title": "Where does the work belong?",
+        "text": [
+          "I started with the different reasons someone might enter the workspace. My Work brings together personal responsibilities. A space groups work around a shared purpose. A team gives people a way to see who is doing it. A person can belong to several teams, and a project can outlast a particular team arrangement.",
+          "I worked on navigation and product overviews so someone arriving from their own list could get back to the wider project. That mattered most for tasks with similar names. The surrounding space and team tell a person which conversation they are joining."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/create-space",
+            "caption": "Choosing a workspace type sets the starting point for its process, task templates and estimates."
+          }
+        ]
+      },
+      {
+        "label": "Travel operations",
+        "title": "Twelve incomplete files can mean very different things",
+        "text": [
+          "The travel workspace gave me a concrete way to check the hierarchy. The example dashboard flags twelve applications with missing documents. An agent needs to know which service is affected. A lead also needs to see whether an embassy appointment or a submission deadline is approaching.",
+          "On a large screen those two questions fit side by side. On a phone, I kept the application breakdown together and gave the milestones their own list. A lead can read the dates without having to decode a chart legend or remember which colour represented a stage."
+        ],
+        "frames": [
+          {
+            "file": "mobile/travel-overview.png",
+            "caption": "The mobile overview starts with the number of applications, work on hold and outstanding invoices.",
+            "after": 2,
+            "pair": "travel"
+          },
+          {
+            "file": "mobile/travel-progress.png",
+            "caption": "The next part of the same dashboard pairs the distribution of work with dated commitments.",
+            "after": 2,
+            "pair": "travel"
+          }
+        ]
+      },
+      {
+        "label": "People",
+        "title": "Setting up a space means choosing who is in it",
+        "text": [
+          "Selecting a team and choosing a few people inside that team look deceptively similar in a picker. They have very different consequences when the space opens. I worked on nested team selection and how the creation flow shows the choices someone has made before they finish.",
+          "I carried that attention to membership into individual member pages. A name in a directory tells a lead who belongs to the space. Opening that person’s work, goals and sprint commitments gives the lead a much better basis for a conversation about workload.",
+          "For a lead, the useful follow-up to an open task count is a short list of commitments. In the example above, Ada has four open tasks and none overdue. The dates underneath make it possible to ask whether another review fits this week. Her completed work remains visible without competing with the next deadline."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/member",
+            "caption": "A team lead can see one member’s open work, completed tasks and upcoming deadlines together."
+          }
+        ]
+      },
+      {
+        "label": "Tasks",
+        "title": "A task should behave the same way wherever it opens",
+        "text": [
+          "Consider a designer who spots an unassigned review on a team board. They take responsibility for it, then come back through My Work. If those views offer different controls, the designer has to remember where they first saw the task to finish updating it.",
+          "I built shared controls for picking up work, assigning it and estimating it across My Work, Spaces and Teams. In the prototype, I kept an assignment in memory as the designer moved between pages. The same task could appear in their backlog and on the board without creating a second copy or changing anyone’s live assignments.",
+          "The easy case was assigning the card from the board. The more revealing check was to open it from a second entry point and look for the same name and estimate. If those changed with the route, a lead could plan capacity against a different version of the task from the one the designer had just accepted."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "gopaddi/tasks",
+            "caption": "On the task board, the assignee stays with the card as the work moves between statuses."
+          }
+        ]
+      },
+      {
+        "label": "Planning",
+        "title": "A goal, a sprint and a release run on different clocks",
+        "text": [
+          "A goal can span several releases. A sprint describes what a team intends to tackle next. A release groups the changes that should reach customers together. I worked on the planning views, roadmap and release board with those differences in mind.",
+          "If a review slips to the next sprint, the immediate question is who can pick it up. The release question is whether the change still belongs in the upcoming version. Keeping the task visible in its wider context lets the lead investigate that dependency before changing a date for everyone.",
+          "I built date filters for sprint planning and worked on goal cycles and status views. In the planning prototype, I could change a target locally and inspect how the card read before publishing anything. That gave me a way to check the numbers against the period selected on screen."
+        ],
+        "frames": [
+          {
+            "after": 3,
+            "file": "screens/goals",
+            "caption": "A progress bar shows how much work is done. The health label flags goals that may still miss their deadline."
+          }
+        ]
+      },
+      {
+        "label": "Resources",
+        "title": "Seeing the cost behind a project decision",
+        "text": [
+          "The project views also had to make room for money. A lead deciding whether to extend a piece of work needs to know what the team has already committed and what still requires approval. I worked on project and budget views alongside the planning tools.",
+          "A travel advance is a useful example from my work explaining Gopaddi’s Money & Budget product. A colleague sees a request they need approved. The reviewer sees a claim against a budget. The project lead needs to understand how that commitment affects the rest of the plan."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/advance",
+            "caption": "A staff member requests an advance for meals during a hotel training visit. The form records the amount and cost reference together."
+          }
+        ]
+      },
+      {
+        "label": "Documents",
+        "title": "Reading the decision behind an update",
+        "text": [
+          "A status change records what happened. The reasoning often lives in a document or team discussion. I worked on document sharing and live document views inside spaces, alongside activity and reporting views.",
+          "For a release review, I want someone to be able to look at the team’s activity, find the relevant piece of work and read the decision behind it. That made scope especially important on the frontend. Moving between a person, team and space changes whose activity belongs on screen, even when the report itself looks familiar."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/notepad",
+            "caption": "In a shared release note, the team can record why availability changed and what still needs testing."
+          }
+        ]
+      }
+    ],
+    "introFrame": {
+      "file": "gopaddi/workspace",
+      "caption": "A travel team’s workspace brings document risks, upcoming milestones and work on hold into one view."
+    },
+    "tint": "#b6d9ff",
+    "reflection": {
+      "title": "The task had to survive a change of perspective",
+      "text": "My most useful check was to follow a single review from a person’s queue into the team board and then ask what it contributed to a goal. I could share the controls for ownership and effort across those views. The surrounding information changed each time, from the next deadline to the wider release risk."
+    }
+  },
+  "restaurant-os": {
+    "title": "Restaurant OS",
+    "headline": "Coordinating the dining room, the till and the kitchen",
+    "summary": "A reservation, a pre-order and a request from a seated guest can all arrive before lunch service. I designed and built Gopaddi’s restaurant dashboard, waiter and point-of-sale flows, and delivery channel management. I followed an order from the table through preparation and payment, including what staff need when a delivery provider goes offline.",
+    "description": "A restaurant has a full dining room at one, a pickup promised for two and someone at table six waiting for the bill. Sorting everything by the time it arrived would put the oldest entry first. The waiter, host and kitchen would each choose a different place to start.\n\nMy work spanned the restaurant dashboard, waiter shifts, point of sale and the settings that bring external orders into the restaurant. I designed around the commitments staff have already made to guests, including the ones who haven’t walked through the door yet.",
+    "facts": [
+      [
+        "Role",
+        "Product design & frontend development"
+      ],
+      [
+        "Company",
+        "Gopaddi"
+      ],
+      [
+        "Scope",
+        "Reservations, waiter tools, kitchen orders & delivery"
+      ]
+    ],
+    "sections": [
+      {
+        "label": "Service queues",
+        "title": "A reservation and a pre-order have different deadlines",
+        "text": [
+          "The host needs to find a booking by guest and time. The kitchen needs to see upcoming food orders before service. A waiter needs to know which seated guest has just asked for help. I kept live orders, pre-orders, reservations and table requests distinct on the dashboard.",
+          "I kept the live service totals out of the pre-order queue and gave staff search, status filters and sorting within a queue. A search with no matches needs different feedback from a shift with no orders. For reservations I made each row open the corresponding booking, so the host can check the details when a group arrives early."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/reservations",
+            "caption": "The host checks the guest’s name, arrival time and party size against the reservation list."
+          }
+        ]
+      },
+      {
+        "label": "Reservation details",
+        "title": "A table for two with no order yet",
+        "text": [
+          "The host sees a party of two, a 2:30 pm time and a preference for outdoor seating. A vegan preference also matters to the waiter later. Both pieces of information can travel with the booking before anyone has chosen a dish.",
+          "An empty order and zero spend are ordinary at this point. The record also shows the date the guest booked and the date they plan to dine. One detail I’d correct in this version is the repeated date under “Reservation time”. The 2:30 pm time at the top belongs there too."
+        ],
+        "frames": [
+          {
+            "file": "gopaddi/order",
+            "caption": "The booking shows two guests and their preferences. The order field can still be empty.",
+            "after": 1
+          }
+        ]
+      },
+      {
+        "label": "Menu",
+        "title": "The choices guests make before ordering",
+        "text": [
+          "I worked on the restaurant profile, cuisine and dietary preferences, and the menu QR code. The profile helps someone decide whether the restaurant suits their group. At the table, scanning the code takes them straight into a much narrower task, choosing what to eat.",
+          "I separated cuisine and dietary edits so cancelling one change leaves the others intact. I also kept track of unsaved operating hours as the owner moved between tabs. Once the menu is ready, staff can open the QR code from the profile and download it under the restaurant’s name."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/menu",
+            "caption": "The restaurant can download its menu code for guests to scan at the table."
+          }
+        ]
+      },
+      {
+        "label": "Waiter tools",
+        "title": "Adding a course to an open table",
+        "text": [
+          "Table 2 has ordered two portions of jollof rice and one grilled chicken. If the guests decide to share a dessert, their waiter has to find the open ticket and add it there. Starting a fresh order would leave the cashier with two records for one meal.",
+          "I worked on the waiter’s shift flow and point-of-sale interactions, including loading a ticket and adding items to a table. The table identity is especially important when someone else picks up service midway through a shift. It gives the next waiter a way to check the order before changing it."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/orders",
+            "caption": "The live queue shows who is serving each table, the items ordered and the status of the ticket."
+          }
+        ]
+      },
+      {
+        "label": "Kitchen",
+        "title": "What the kitchen needs to see from across the room",
+        "text": [
+          "I used a kitchen display prototype to work through the journey from a pending ticket to food in preparation and finally a dish ready for collection. The board gives staff the order of work. Opening an order gives them the individual items and instructions.",
+          "The dessert example made the distinction concrete. The original meal can be on the table while the kitchen still has work to do for those guests. A waiter’s view of the open bill and a cook’s view of what needs preparing have to answer different questions."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/kitchen",
+            "caption": "Follow ticket #1048 from the pending column. The kitchen sees two portions of jollof rice and an orange juice."
+          },
+          {
+            "file": "mobile/recent-orders.png",
+            "caption": "On the smaller order list, the ticket number stays beside its kitchen status and amount. This sample shows separate tickets at four stages.",
+            "after": 2
+          }
+        ]
+      },
+      {
+        "label": "Checkout",
+        "title": "The receipt is one last chance to check the order",
+        "text": [
+          "I built the payment dialog, receipt view and print layout. At the till, the person collecting payment needs to check what was added to the ticket and how much is due. The guest reading a receipt later needs to understand the same total without the rest of the interface.",
+          "I followed the order through the transition from an editable ticket to a printable record. The print view has much less horizontal space. The quantities, item names and amounts still need to read together, particularly when a guest is checking an extra item added late in service.",
+          "I used ticket #1048 to check the handoff. The kitchen card needs quantities and the items to make. The receipt needs those same quantities, this time with prices and a total. A guest questioning the bill can follow the order back to two portions of rice and one drink without relying on the waiter’s memory."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/receipt",
+            "caption": "At checkout, ticket #1048 carries the same items through to the final total and print layout."
+          }
+        ]
+      },
+      {
+        "label": "Delivery channels",
+        "title": "Pausing orders without losing the setup",
+        "text": [
+          "Delivery orders add another source of work to the kitchen. I worked on provider setup, confirmation of the connection and the table of external orders. An empty table could mean the restaurant has received no orders yet, or that it has never connected a provider. The owner needs a different next step in each case.",
+          "I separated temporary deactivation from disconnection. A restaurant can pause a channel during a rush and reactivate it later. I also kept active providers ahead of inactive ones while preserving their order within each group, so the channels staff are monitoring stay easy to find."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/delivery",
+            "caption": "The channel breakdown lets the team compare incoming orders before managing each provider’s connection."
+          }
+        ]
+      }
+    ],
+    "tint": "#ffc6a6",
+    "introFrame": {
+      "file": "screens/restaurant",
+      "caption": "The service overview puts sales, live orders and requests in the same shift context."
+    },
+    "reflection": {
+      "title": "Where an order actually ends",
+      "text": "A cook can hand over the last plate while the table is still open. A guest can also pay before the kitchen starts work. Keeping those two timelines separate gave me a better way to design each queue. I could ask what the person looking at the screen still owed the guest."
+    }
+  },
+  "rally": {
+    "title": "Rally",
+    "headline": "Connecting campaign spend to sales, field visits and customer support",
+    "summary": "I worked on Rally, Gopaddi’s revenue workspace, and the interactive website that explains it. I followed a promotion from the budget meeting into stores, through a sales call and on to customer support. The challenge was deciding what a manager, field rep and support agent each needed to know about the same customer.",
+    "description": "A marketing team can tell you how much a promotion cost. A field rep can show you which shops put up the display. Sales knows who asked for a quote, and support hears from the people whose orders went wrong. How does a revenue lead find the thread connecting those records?\n\nI worked across Rally’s marketing and calling tools and built the website that brings the wider product together. I used the working day of Arike, a revenue lead in the product tour, to show how a decision travels across teams. Her day starts with a budget and ends with customers who still need an answer.",
+    "facts": [
+      [
+        "Role",
+        "Product design & frontend development"
+      ],
+      [
+        "Team",
+        "Gopaddi"
+      ],
+      [
+        "Platform",
+        "Web"
+      ]
+    ],
+    "sections": [
+      {
+        "label": "The handoff",
+        "title": "One promotion, several people responsible",
+        "text": [
+          "Meet Arike, the revenue team lead in Rally’s product tour. Her morning starts with open deals. By lunchtime she’s reviewing a promotion. Later she’s out checking a store display. Each stop changes what she needs to see.",
+          "I worked backwards from the next person in line. Which campaign brought this shop in? Who visited? What did they promise? Those questions gave me a way to decide which details belonged in each view."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "rally-team",
+            "caption": "The illustration for Rally introduces the team behind a deal, with the sales pipeline on the wall."
+          }
+        ]
+      },
+      {
+        "label": "Planning",
+        "title": "Can we afford to run this on Friday?",
+        "text": [
+          "A promotion can have money left in its budget while part of that balance is already promised to a supplier. For Arike to make a decision, she needs to see what’s committed, what’s spent and what’s still available.",
+          "Once she approves the spend, the publishing calendar gives the rest of the team a date to work towards."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/budget",
+            "caption": "The budget separates money already spent from commitments and the amount still available."
+          },
+          {
+            "after": 2,
+            "file": "screens/calendar",
+            "caption": "The publishing team can see scheduled activity across the month."
+          }
+        ]
+      },
+      {
+        "label": "Field and sales",
+        "title": "What happened at the shop?",
+        "text": [
+          "On the map, Arike can see which agents are working in each territory. A marker tells her where someone went. The more useful part of the visit is the record the rep brings back, including a photo of the display, an order or a request for a quote.",
+          "For a sales rep picking up that request, the deal view puts the opportunity, owner and next action together. I wanted the conversation to start with the quote the shop owner asked for."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/territories",
+            "caption": "The map places field agents in their territories so Arike can check coverage."
+          },
+          {
+            "after": 2,
+            "file": "rally/sales.jpg",
+            "caption": "A sales rep can pick up the opportunity from its deal record and see who owns the next step."
+          }
+        ]
+      },
+      {
+        "label": "Calls and support",
+        "title": "What the next person answering the phone needs",
+        "text": [
+          "A shop owner asks the field rep for a quote. When a colleague calls the next day, they need the request and contact history in front of them. I worked on Call Connect, including the contact hub, calling workspace and virtual receptionist. I thought about the transition from finding a person to deciding what to do with the conversation.",
+          "A request for a quote belongs with sales. A complaint about an earlier delivery may need escalation even if the shop has an active deal. The support view makes the owner and status of that issue visible while the sales team continues its own follow-up."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/dial",
+            "caption": "Call Connect puts the dial pad next to the call queue. The screen shows the workspace before a call starts."
+          },
+          {
+            "after": 2,
+            "file": "screens/escalations",
+            "caption": "Support can track an escalated case by owner and status while sales continues the conversation."
+          }
+        ]
+      },
+      {
+        "label": "Follow-up",
+        "title": "What should still be open after a call?",
+        "text": [
+          "Imagine the shop owner agrees to a follow-up quote and also reports a missing delivery. Ending the call closes one activity. It leaves two commitments, each with a different owner. The sales rep needs a next contact date. The support team needs a case they can investigate.",
+          "I used that distinction when deciding what to show in the tour. The dialler is a useful place to start the conversation. Switching to the escalation board lets a visitor see the point at which responsibility passes to another person. A manager can then read the service report with a better idea of what a resolved case represents."
+        ],
+        "frames": []
+      },
+      {
+        "label": "Reporting",
+        "title": "What did we sell, and who still needs help?",
+        "text": [
+          "At the end of the day, Arike can compare campaign spend with leads and conversions. To understand what happened to those customers after the sale, she needs a different view.",
+          "The service report shows the volume of conversations, how many cases were resolved and where a team may need help. I kept those questions separate so a strong sales figure wouldn’t hide an unresolved customer issue.",
+          "The mobile report is useful when Arike is away from her desk. The compact summary lets her check the reporting period, compare leads with conversions and decide which change warrants a closer look when she gets back."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/reports",
+            "caption": "The campaign report compares spend, leads and conversions."
+          },
+          {
+            "after": 2,
+            "file": "rally/reports.jpg",
+            "caption": "The service report follows the conversation after the sale, including the cases the team has resolved."
+          },
+          {
+            "file": "mobile/operations-reports.png",
+            "caption": "A compact campaign report brings spend, leads and conversions above the trend line.",
+            "after": 3
+          }
+        ]
+      },
+      {
+        "label": "The website",
+        "title": "Bringing the team to the landing page",
+        "text": [
+          "The challenge on the website was to explain how these tools fit together before a visitor had an account. I opened with a miniature office, then followed Arike from a sales meeting to a shop visit and back to her desk.",
+          "Following one person let me introduce each screen when she had a reason to use it. The story ends where the next working day begins, with a customer waiting for someone to follow up.",
+          "I built the page around the scenes and the product screens, then worked through the different language versions. A line that fits beside the office illustration in one language can wrap into the next scene in another. The transitions had to leave enough time to read what Arike was doing before the next screen appeared."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "rally",
+            "caption": "The Rally landing page introduces the teams and the work they share."
+          },
+          {
+            "file": "rally-district",
+            "caption": "The wider district establishes where the team works before the story moves into the office.",
+            "after": 2,
+            "pair": "tour"
+          },
+          {
+            "file": "rally-meeting",
+            "caption": "Inside the meeting, the sales pipeline sits behind the people deciding what to do next.",
+            "after": 2,
+            "pair": "tour"
+          }
+        ]
+      }
+    ],
+    "tint": "#c3d4ff",
+    "reflection": {
+      "title": "Choosing where to end the tour",
+      "text": "A closed deal would have made a neat ending for the website. It would have left out the colleague who answers the phone the next morning. Following the customer into service let me explain why the sales and support histories need to stay connected even after the campaign ends."
+    }
+  },
+  "marketing-suite": {
+    "title": "Marketing Suite",
+    "headline": "Running a campaign across paid ads, social channels and field teams",
+    "summary": "I designed and built the tools Gopaddi’s marketing teams use to plan campaigns, review creative work, approve spend and coordinate field visits. I connected campaign records with the publishing calendar, paid ads, budgets and channel reports so a manager can trace what the team planned, what actually went out and what it cost.",
+    "description": "A promotion can be approved on Monday while the artwork is still in review, the advertising account needs reconnecting and a field agent is waiting for transport money. A single campaign status hides most of what a manager needs to know.\n\nI worked across the Marketing Suite, from the first plan and brand assets to approvals, publishing, billing and reporting. I used the campaign as the place to bring those records together. The work was deciding which details a manager needs at a glance and which belong with the person resolving the issue.",
+    "facts": [
+      [
+        "Role",
+        "Product Design & Frontend"
+      ],
+      [
+        "Team",
+        "Gopaddi"
+      ],
+      [
+        "Platform",
+        "Web"
+      ]
+    ],
+    "sections": [
+      {
+        "label": "Campaigns",
+        "title": "Find the person who can answer",
+        "text": [
+          "I started with the campaign list. A manager scanning several campaigns needs to narrow the list by status, check dates and find the owner. Putting those details together lets them choose the right campaign before opening its plan.",
+          "Once inside, a manager can review the plan alongside the work created to carry it out. I brought paid ads and billing into the campaign overview because a scheduled post and a funded placement can use the same artwork while having different owners, costs and approval requirements.",
+          "The smaller view forced a useful edit. I needed to preserve the person responsible and the timing of the campaign when there was no space for a full row of columns. I kept the title, thumbnail and dates at the top of each card. Below them, a manager can compare the budget with the latest result without opening the campaign."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/campaigns",
+            "caption": "Campaign rows keep the owner, dates, budget and approval status together."
+          },
+          {
+            "file": "mobile/marketing-campaigns.png",
+            "caption": "Mobile layout study for the campaign list. Each card pairs the artwork and dates with the campaign’s budget and results.",
+            "after": 3
+          }
+        ]
+      },
+      {
+        "label": "Creative review",
+        "title": "What exactly did the reviewer approve?",
+        "text": [
+          "Before a campaign goes out, a reviewer has to compare what the team asked for with what the designer delivered. I worked on the brand kit, design library and review flow. Keeping the brief with the attached creative gives the reviewer a reference when deciding whether to approve the campaign or send it back.",
+          "I moved post creation and review into the workspace’s record drawer. That keeps the surrounding list in place while someone inspects a single item, then returns to the queue. I also separated review categories so a team can distinguish what needs creative feedback from what needs a spending decision.",
+          "A reviewer might approve the image and still question the destination of the call to action. Keeping the brief and the attached work close makes it possible to point out the exact mismatch. When the post returns to the calendar, the publishing date is still a separate decision."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/review",
+            "caption": "The reviewer can inspect the brief and creative assets before approving the campaign or sending it back."
+          }
+        ]
+      },
+      {
+        "label": "Publishing",
+        "title": "When a scheduled post can’t go out",
+        "text": [
+          "On the calendar, a social post can sit alongside a field visit or an event. I wanted the person scheduling it to see those commitments before picking a date.",
+          "A scheduled post can still fail if the account has disconnected. I worked on how the suite identifies accounts by provider, shows a lost connection and confirms a reconnection. For a team publishing to several accounts, the account name matters as much as the platform."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/calendar",
+            "caption": "Scheduled posts share a calendar with events and field assignments, so the team can spot clashes before publishing."
+          }
+        ]
+      },
+      {
+        "label": "Budget",
+        "title": "A request is a claim on the balance",
+        "text": [
+          "Imagine that the team has already requested transport for tomorrow. The money may still be in the balance while the request waits for approval. Counting it as spent is premature. Ignoring it risks promising the same money twice.",
+          "I separated the allocation, requests awaiting a decision and actual spend. In the interface, that distinction gives the reviewer somewhere to look before approving another visit."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/budget",
+            "caption": "The available balance accounts for commitments as well as money already spent."
+          }
+        ]
+      },
+      {
+        "label": "Approval logic",
+        "title": "What happens when the budget changes mid-campaign?",
+        "text": [
+          "A field lead asks for more money to cover another round of visits. A reviewer needs the original allocation and the existing commitments to judge that request. Before approval, the extra money is still a proposal. Showing it in the available balance would make the next trip look affordable too early.",
+          "After approval, the test moves to the next screen. I expect the campaign balance and the amount available for the next field request to reflect the same decision. I use the campaign name, objective and channel to check that I’m following the right allocation, especially when two promotions have similar names."
+        ],
+        "frames": [
+          {
+            "file": "mobile/marketing-budget.png",
+            "caption": "Mobile layout study for budget approvals. The four totals show the original budget, spend, commitments and remaining balance before a team requests more money.",
+            "after": 1
+          }
+        ]
+      },
+      {
+        "label": "Field operations",
+        "title": "Follow the allocation into the field",
+        "text": [
+          "The manager can move from a territory to the agent assigned to it and then to an individual visit. I kept the campaign as the connecting detail through those views. It lets someone investigating a visit work back to the plan that funded it.",
+          "The field view also has to work when the first thing the manager knows is a person’s name. I worked on showing campaign context in assignment details. That way the manager can tell which promotion a visit belongs to even when the same agent covers several campaigns in one territory."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/visits",
+            "caption": "Route cards separate planned visits from verified ones and keep the campaign attached to each stop."
+          }
+        ]
+      },
+      {
+        "label": "Reporting",
+        "title": "What went out, and what did it cost?",
+        "text": [
+          "I separated operational reporting from published content performance. A queue of approved posts tells the manager how far production has progressed. The channel report should reflect what actually went live. A post awaiting publication can be important to the team’s workload without counting as a published result.",
+          "I worked on reconciling those views in the frontend, including how campaign totals use media spend. The manager who started with a transport request can now ask a more specific question. Given the paid placements, the visits already made and the work still waiting for approval, where is there room to spend more?"
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/reports",
+            "caption": "The report compares spend with leads and conversions, with the campaign breakdown directly below."
+          }
+        ]
+      }
+    ],
+    "tint": "#e2c5fa",
+    "introFrame": {
+      "file": "marketing-suite",
+      "caption": "The marketing overview connects campaign planning, spend and creative work across the selected business."
+    },
+    "reflection": {
+      "title": "Could the manager approve one more visit?",
+      "text": "The answer depends on money already promised, visits that actually happened and results from the channels that went live. I used that question to decide which totals needed a route back to individual records. It also gave me a practical way to check that the campaign meant the same thing across the suite."
+    }
+  },
+  "email-marketing": {
+    "title": "Email Marketing",
+    "headline": "Designing for the second send",
+    "summary": "A follow-up email often keeps the original layout but goes to a smaller audience with a different offer. I designed and built Gopaddi’s email tools around that second send. Marketers can choose a segment, reuse a template and check delivery, opens and clicks separately to decide what to change next.",
+    "description": "Say a campaign gets very few clicks. Before rewriting the offer, the team needs to know whether the email reached people and whether they opened it. Those numbers point to different places to start the next draft.\n\nI worked across product design and frontend at Gopaddi, connecting the audience picker, template editor and campaign reports. For example, a marketer can reuse the layout of a successful newsletter for a smaller group, swap in a new offer and check the recipient criteria before sending.",
+    "facts": [
+      [
+        "Role",
+        "Product Design & Frontend"
+      ],
+      [
+        "Team",
+        "Gopaddi"
+      ],
+      [
+        "Platform",
+        "Web"
+      ]
+    ],
+    "introFrame": {
+      "file": "gopaddi/email-dashboard.png",
+      "caption": "The email overview brings together campaign performance, audience segments and send volume."
+    },
+    "sections": [
+      {
+        "label": "Audience",
+        "title": "Who should hear from us again?",
+        "text": [
+          "For the next Lagos Design Week invitation, the team wants to reach returning guests. In the segment editor I gave that group a name, a colour and a tag so someone coming back to the campaign could recognise the audience.",
+          "I treated the audience as a decision to revisit each time. A familiar design can be reused even when the previous audience would be wrong.",
+          "For a reminder, the invitation can look exactly the same while the list needs to change. Anyone who has already responded should come out of the audience. I wanted the person preparing the send to be able to explain who qualified this time, even when they started from the previous campaign."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/segment",
+            "caption": "A saved segment gives this group of returning guests a name, a tag and a colour the sender can recognise later."
+          }
+        ]
+      },
+      {
+        "label": "Small screens",
+        "title": "Keeping the audience recognisable on a phone",
+        "text": [
+          "In the desktop editor, the segment sits in a dialog over the audience list. On a phone the form has to carry its own context. I kept the segment name, tags and colour together so a marketer could recognise the group before choosing contacts.",
+          "The colour is a shortcut for someone who already knows the list. The written name still has to work for a colleague opening it for the first time. “Returning guests” tells that person more than a coloured dot ever could."
+        ],
+        "frames": [
+          {
+            "file": "mobile/segment",
+            "caption": "The narrow segment editor keeps a readable label next to the colour choice and contact selector.",
+            "after": 1
+          }
+        ]
+      },
+      {
+        "label": "Composer",
+        "title": "Keep the layout and change the offer",
+        "text": [
+          "I designed the template flow around the pieces an editor is likely to change. Keep the header and structure, swap the image, update the offer and check the call to action. The editor can focus on what this particular email promises the reader.",
+          "The easy mistake is leaving yesterday’s destination behind a newly written button. I treated the message and the destination as part of the same review. For the event reminder, the button needs to lead to this year’s registration page even if the design looks identical to last year’s."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/compose",
+            "caption": "The visual editor opens the invitation alongside blocks for text, images, buttons and columns."
+          }
+        ]
+      },
+      {
+        "label": "HTML import",
+        "title": "How much of an imported email should the editor take apart?",
+        "text": [
+          "A team may already have a newsletter coded in HTML. Starting over in a visual editor costs time, but pasting the whole email into a single code field means a marketer still needs help to change a headline. I built an import path that converts familiar parts of the email into blocks the editor already understands.",
+          "The converter turns headings and text into editable copy, keeps images with their sources and carries a link’s label and destination into a button. For a custom table or styles in the head of the email, I kept the original markup in code blocks. I wrote tests for both paths because a successful import needs to preserve the parts the editor can’t safely rebuild.",
+          "The simplest check is to change the button label after import, then inspect its destination. If the new copy appears but the link has been lost, the email looks finished and still fails at the one moment a reader tries to act. I applied the same reasoning to the parts I kept as code."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/html",
+            "caption": "The same invitation starts as HTML. The editor can review the rendered email here or switch to the visual builder."
+          }
+        ]
+      },
+      {
+        "label": "Automation",
+        "title": "Who enters the sequence, and when?",
+        "text": [
+          "I refined the automation canvas, the cards for each step and the panel where a marketer edits a step. With a single send, someone can inspect one message for one group. With an automated sequence, the timing of the next message depends on when someone enters the flow and what happens in between.",
+          "I used the reminder to reason through that difference. When does the wait begin? If a person registers during that wait, should the sequence still send the invitation? I wanted the person setting up the automation to work through those questions separately from editing the email itself."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/automation",
+            "caption": "A contact joining a segment starts this flow. The canvas shows the welcome email actions and a two-day wait."
+          },
+          {
+            "after": 2,
+            "file": "screens/wait",
+            "caption": "Selecting the delay opens the timing controls. Here, the reminder waits two days."
+          }
+        ]
+      },
+      {
+        "label": "Reporting",
+        "title": "Work backwards from the click",
+        "text": [
+          "A team looking at a low click count needs to know how many messages arrived and how many were opened. I kept delivery, opens and clicks distinct in the report. Each suggests a different question for the next send.",
+          "If delivery is low, I would check the list first. If people are opening the message and stopping there, I would look at the offer and the link. The report is where the next draft begins."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "screens/metrics",
+            "caption": "Delivery, opens and clicks sit above a breakdown of bounced messages and engagement. All figures are sample data."
+          }
+        ]
+      }
+    ],
+    "tint": "#bbd7ff",
+    "reflection": {
+      "title": "The second send was my test case",
+      "text": "I could judge the editor by building a newsletter from scratch. Reusing one exposed more of the design work. The next editor inherits a layout, a set of links, an audience and sometimes a schedule. Each needs a separate decision before the invitation is ready again."
+    }
+  },
+  "design-studio": {
+    "title": "Design Studio",
+    "headline": "Would you see this stand from the entrance?",
+    "summary": "An exhibition booth can fit perfectly on a floor plan and still disappear behind the stand next door. I worked on the design and frontend of Design Studio in ExperienceOS. Organisers can lay out booths and aisles in 2D, walk through the hall in 3D and adjust what visitors will see before construction begins.",
+    "description": "An exhibition organiser has two ways to judge a layout. From above, they can spot a narrow aisle or a row of stalls out of line. From the entrance, they can see which exhibitors a visitor might walk straight past.\n\nI worked on both views for Gopaddi’s ExperienceOS. The useful moment comes when the organiser spots a problem in one view and knows exactly what to change in the other. I designed around that back-and-forth, from placing a booth to checking the approach, adjusting its orientation and looking again.",
+    "facts": [
+      [
+        "Role",
+        "Product Design & Frontend"
+      ],
+      [
+        "Team",
+        "Gopaddi"
+      ],
+      [
+        "Platform",
+        "Web"
+      ]
+    ],
+    "sections": [
+      {
+        "label": "Placement",
+        "title": "Make room for the people between the stalls",
+        "text": [
+          "From above, rows and gaps are easy to compare. I used the floor plan for placing stalls, adjusting their configuration and checking how the aisles line up. I wanted the organiser to see the route a visitor might take as clearly as the spaces available to exhibitors.",
+          "I start at the entrance and trace a path to the last row. Imagine adding one more stand at the end of the first aisle. It fits inside the hall, but everyone walking to the far side now has to turn into the next row. The empty space on the plan is doing a job."
+        ],
+        "frames": [
+          {
+            "file": "floor-plan",
+            "caption": "The overhead view makes it easier to compare the width and alignment of the routes between groups of stands.",
+            "after": 2
+          }
+        ]
+      },
+      {
+        "label": "Booth details",
+        "title": "Giving a rectangle an identity",
+        "text": [
+          "When the plan contains several rows of similar stands, a person reviewing booth details needs to know exactly which one they selected. I worked on booth configuration alongside the canvas so the organiser could inspect a specific stand while keeping the neighbouring booths and aisles in view.",
+          "That identity becomes important again when an exhibitor is assigned. Two stands can be the same size and still be very different propositions for a sponsor. One faces the main entrance. Another sits at the far end of a side aisle."
+        ],
+        "frames": [
+          {
+            "file": "gopaddi/booth-setup",
+            "caption": "The booth configuration alongside the plan gives the selected stand a location as well as a name.",
+            "after": 2
+          }
+        ]
+      },
+      {
+        "label": "Walkthrough",
+        "title": "Step down to a visitor’s height",
+        "text": [
+          "From the entrance, the question changes. Can I see the face of the booth? What blocks the next row? The 3D view gives the organiser a way to inspect those sightlines before anyone starts building.",
+          "A useful comparison is to approach the same stand from two directions. A logo facing the entrance can disappear as soon as you turn into the aisle. I can go back to the plan, change the orientation and check the same approach again."
+        ],
+        "frames": [
+          {
+            "file": "booth",
+            "caption": "Up close, the front of a stand, the display and the neighbouring aisle compete for the visitor’s attention.",
+            "after": 2
+          }
+        ]
+      },
+      {
+        "label": "Exhibitor profile",
+        "title": "A meeting needs a place to happen",
+        "text": [
+          "A visitor browsing the exhibitor list knows the company they want to meet. Asking them to remember a stand number, close the profile and search a map would add a second task at precisely the point they have made a decision.",
+          "The exhibitor profile brings the meeting and directions together. A visitor planning ahead can choose a time. Someone already in the hall can open Wayfind from the same record. The name and booth image help them recognise the stand when they arrive."
+        ],
+        "frames": [
+          {
+            "file": "screens/exhibitor",
+            "caption": "The Samuel Marketing profile offers a meeting and directions from the same screen.",
+            "after": 2
+          }
+        ]
+      },
+      {
+        "label": "Wayfinding",
+        "title": "Following a route from the entrance",
+        "text": [
+          "I used a seat search to check a different kind of destination. A visitor with B12 on a ticket already knows the exact label. Showing the match on the plan gives them a chance to confirm the right row before they start walking.",
+          "A booth works at a different scale. Visitors can recognise a stand from across the room, while a seat only becomes obvious up close. I use the route to check where someone might need a landmark, then return to the layout to see what they would actually see at the turn."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/wayfind",
+            "caption": "A guest searches for seat B12 on the venue plan. The result identifies the seat before they start walking."
+          },
+          {
+            "file": "gopaddi/wayfind",
+            "caption": "The venue route shows how the guest reaches a destination from their starting point.",
+            "after": 2
+          }
+        ]
+      }
+    ],
+    "tint": "#ddd2f7",
+    "introFrame": {
+      "file": "hall",
+      "caption": "The exhibition hall in 3D. The gaps between stands become the visitor’s route through the space."
+    },
+    "reflection": {
+      "title": "What the floor plan couldn’t tell me",
+      "text": "A drawing can show me that two paths connect. Walking through the model tells me whether a visitor would notice the turn. I needed both views to make a decision about the same few metres of floor space."
+    }
+  },
+  "payv3rse": {
+    "title": "Payv3rse",
+    "headline": "The rate changed while you were reading",
+    "summary": "What happens if the exchange rate changes while you’re checking a transfer? I designed Payv3rse’s mobile wallet, card and cross-border payment flows, including the moment a quote expires. Senders can refresh the rate and review what the recipient will get before confirming. I also checked 354 design frames for readability in light and dark mode.",
+    "description": "A sender pauses to double-check an account number. While they’re reading, the exchange rate expires. The numbers they were ready to approve may already have changed. I wanted the person sending money to be able to see exactly what changed before committing to the transfer.\n\nThat question of when to pause and when to proceed shaped my work across the Payv3rse app. I designed the quote timer and review steps, distinguished a pending payment from a failed one in transaction history, and checked that the explanations stayed legible across both themes.",
+    "facts": [
+      [
+        "Role",
+        "Product Designer"
+      ],
+      [
+        "Team",
+        "Payv3rse"
+      ],
+      [
+        "Platform",
+        "Mobile"
+      ]
+    ],
+    "sections": [
+      {
+        "label": "Destination",
+        "title": "Which country is the money going to?",
+        "text": [
+          "Before a sender can make sense of an exchange rate, they need to know which currency the recipient will get. I separated the choice of destination from the amounts so the sender has one decision to make here.",
+          "Ghana, Kenya and Cameroon are easy to reach at the top of the picker. Search gives someone who already knows their destination a shorter path through the list. I kept the country name beside the flag so people can identify the destination even when flags look alike."
+        ],
+        "frames": [
+          {
+            "file": "payv3rse/countries.png",
+            "caption": "The country picker gives the sender quick choices, a search field and the full list.",
+            "after": 2
+          }
+        ]
+      },
+      {
+        "label": "Transfer quotes",
+        "title": "What changes when the timer runs out?",
+        "text": [
+          "The recipient needs 100 Ghanaian cedis. At the displayed rate of ₦120.40 per cedi, that costs ₦12,040. The ₦255 fee brings the total to ₦12,295. I put the rate and fee between the two amounts so the sender can follow that calculation without leaving the screen.",
+          "The countdown shows how long the rate is available. Someone checking a phone number might take longer than that. When the quote expires, the sender needs to know why payment has paused and how to refresh the quote.",
+          "The important part comes after the refresh. The sender agreed to the numbers on the previous screen. I brought the new rate and recipient amount back into review so the sender could check both before confirming."
+        ],
+        "frames": [
+          {
+            "after": 2,
+            "file": "payv3rse/quote.png",
+            "caption": "The cross-border payment demo pairs the amount the recipient gets with the amount the sender pays. The countdown sits below the quote.",
+            "pair": "quote"
+          },
+          {
+            "after": 2,
+            "file": "payv3rse/confirm.png",
+            "caption": "The sender can check the recipient, mobile money provider, fee and total before tapping Pay now.",
+            "pair": "quote"
+          }
+        ]
+      },
+      {
+        "label": "Cards and activity",
+        "title": "Should I try again?",
+        "text": [
+          "The same question comes up in card management and transaction history. Someone seeing a pending payment may be about to make it twice. I treated pending, failed and empty activity as distinct situations and wrote the next step around what the person could safely do in each.",
+          "An empty list tells a new customer where future payments will appear. A pending entry needs enough detail to recognise the original attempt while it settles. For a failed attempt, the useful information is what went wrong and whether anything needs correcting before another try.",
+          "If the status still feels unclear, the customer needs somewhere to take the question. Starting from the wallet, I’d want them to identify the asset involved and find “Report Transaction” in Help & Support without having to initiate another payment."
+        ],
+        "frames": [
+          {
+            "file": "pay-5",
+            "caption": "Wallet and asset selection in the product artwork.",
+            "after": 3,
+            "pair": "store"
+          },
+          {
+            "file": "pay-3",
+            "caption": "In the Help & Support artwork, “Report Transaction” appears above the contact options.",
+            "after": 3,
+            "pair": "store"
+          }
+        ]
+      },
+      {
+        "label": "Deposit receipt",
+        "title": "A reference both people can use",
+        "text": [
+          "Consider a separate transaction. A customer has deposited USDT and sees a credit in naira. When they contact support, one person is looking at the amount sent, the other at the wallet balance.",
+          "I kept both amounts on the receipt with the transaction identifier. That gives the customer a way to check the conversion and a specific reference to share if several deposits arrived close together."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "payv3rse/receipt.png",
+            "caption": "Once a deposit clears, the receipt shows what arrived in USDT, what the wallet received in naira and the transaction ID a customer can share with support."
+          }
+        ]
+      },
+      {
+        "label": "Two themes",
+        "title": "Check the quietest text on the screen",
+        "text": [
+          "I moved more than 32,000 uses of colour to semantic variables and reviewed 354 frames in light and dark mode. A variable could express what a colour meant, like secondary text or a disabled action, and take the appropriate value in each theme.",
+          "The timer, explanation and confirmation state were a useful test. If the main button looked right but the text explaining a rate change disappeared into the background, the transfer screen still needed work."
+        ]
+      }
+    ],
+    "introFrame": {
+      "file": "payv3rse/wallet.png",
+      "caption": "The wallet is the starting point for checking a balance and moving money."
+    },
+    "tint": "#ffda76",
+    "reflection": {
+      "title": "What I looked for in review",
+      "text": "I read each screen as someone coming back after an interruption. Can I still tell who gets the money, how much will leave my wallet and whether I have already paid? The smallest labels on these screens carry most of that responsibility."
+    }
+  },
+  "nexascale": {
+    "title": "NexaScale",
+    "headline": "What does bandwidth look like on a Lagos bus?",
+    "summary": "I design social posts for NexaScale, a community for people building careers in tech. I used a Lagos bus ride to explain technical terms, introduced the Resource Library with the website on a laptop and turned NexaScale’s third anniversary into a question for members. What has the community helped you build?",
+    "description": "“Oya enter! Make space for one more!” If you’ve taken a danfo in Lagos, you can probably hear the conductor. I borrowed that voice for a NexaScale carousel about technical terms. A bus running out of seats gave me a way to explain bandwidth.\n\nFor other posts, I had a different starting point. Someone seeing the Resource Library for the first time needed to know what they could find there. A longtime member scrolling past an anniversary post might have a story to tell.",
+    "facts": [
+      [
+        "Role",
+        "Graphic Designer"
+      ],
+      [
+        "Format",
+        "Social carousel, event posters and community posts"
+      ],
+      [
+        "Year",
+        "2026"
+      ]
+    ],
+    "sections": [
+      {
+        "label": "Danfo",
+        "title": "How many more people can fit?",
+        "text": [
+          "I opened the carousel with the conductor’s call. The first slide gives readers a scene they know. Over the next four, I used conversations on the bus to explain bandwidth, debugging, deployment and databases. Each slide pairs a term with its example so it still makes sense when someone shares it on its own.",
+          "I wanted the comparison to work before anyone reached the definition. How many people are already inside? How many more can get on? Once readers can picture that limit, the technical word has something familiar to attach to."
+        ]
+      },
+      {
+        "label": "Anniversary",
+        "title": "What has NexaScale helped you build?",
+        "text": [
+          "For NexaScale’s third anniversary, I used overlapping snapshots to open the story. Two days later, the follow-up post handed the question to members. I picked out “NexaScale” and “build” in orange so the invitation would still read at the size of a phone screen.",
+          "The two posts do different jobs. The dark background and the edges of the photographs make the first feel like opening an album. For the question, I switched to a light background, enlarged the type and left the question mark running off the edge. The reader supplies the next story."
+        ]
+      },
+      {
+        "label": "Resource Library",
+        "title": "A first look inside the library",
+        "text": [
+          "The library works both ways. Members can find a resource or share one that helped them. I put both actions in a single line above the laptop, then showed the page people would see when they followed the link.",
+          "The file had to read at two distances. At feed size, the purple and yellow labels carry the name of the launch. Open the post and the library’s own headline and portraits become visible. The address sits below the laptop, clear of the detail on the screen."
+        ]
+      },
+      {
+        "label": "Programmes",
+        "title": "Two ways to get involved",
+        "text": [
+          "The Applied AI Fellowship poster needed to make the programme and the invitation to apply easy to find. For Tech Skills Swap Day, the key question was what people would do together. I placed the exchange of skills directly under the event name, with the date and invitation on either side of the portrait.",
+          "I used the information someone would repeat to a friend as a check on the hierarchy. For the fellowship, that is the subject and the fact applications are open. For the swap, it is the chance to teach a skill and pick one up on the same day."
+        ]
+      },
+      {
+        "label": "Community",
+        "title": "Putting a face to the community",
+        "text": [
+          "For Ogochukwu Enem’s spotlight, I pinned her portrait to a yellow background and placed her name and role on the photo card. The lines underneath leave room for her own voice, from how she works with a team to what she likes doing in her spare time.",
+          "The year-end post opens that space to everyone. I framed one question with photos from the community so any member could answer with something they were glad they learned.",
+          "These portraits needed different amounts of space. The spotlight gives one member a name and a story. On the year-end graphic I wanted the reader to pause over the question, so the photos sit around it and leave the centre for the words."
+        ]
+      }
+    ],
+    "tint": "#ffe295",
+    "reflection": {
+      "title": "How I decided what to keep",
+      "text": "I read the posts at the size they appear in a feed, then looked at a single slide out of sequence. The community spotlight still needed a name, the programme still needed an invitation and the bus joke still needed to teach something."
+    }
+  },
+  "proofpage": {
+    "title": "ProofPage",
+    "headline": "How much does a verified badge promise?",
+    "summary": "A buyer sees “Verified” on a vendor’s profile. Does that mean the marketplace checked an ID, or that the booking is protected if something goes wrong? I designed ProofPage for THOQ so buyers can inspect the checks, compare past work and reviews, and read the limits of their cover before paying.",
+    "description": "A vendor can pass every identity check and still offer a booking that falls outside the platform’s protection. A single badge leaves the buyer to guess how far the promise goes. That ambiguity mattered most just before someone committed money.\n\nI designed a reusable vendor profile for THOQ that lets buyers judge three things independently. They can see which documents the platform checked, look for evidence of completed work and find the conditions that apply to their booking. I also explained what buyers can conclude when a check is still pending or a document is unavailable.",
+    "facts": [
+      [
+        "Role",
+        "Product Designer"
+      ],
+      [
+        "Company / Client",
+        "THOQ"
+      ],
+      [
+        "Year",
+        "2026"
+      ]
+    ],
+    "sections": [
+      {
+        "label": "First visit",
+        "title": "A link sent in the middle of a sale",
+        "text": [
+          "Imagine asking someone on a messaging app for examples of their work. They send a link. You want to see enough to decide whether to keep talking. The seller wants a page they can reuse the next time someone asks.",
+          "I designed the entry points around those two intentions. A seller can start a profile and share it by link or QR code. A prospective customer can look at an example before deciding what weight to give the information on a page."
+        ],
+        "frames": [
+          {
+            "file": "mobile/proofpage",
+            "caption": "The mobile landing page puts “Create my free ProofPage” and “See an example” within reach before the dashboard image.",
+            "after": 2
+          }
+        ]
+      },
+      {
+        "label": "Seller setup",
+        "title": "What kind of work should the profile show?",
+        "text": [
+          "Before asking for evidence, I needed to understand what the business sells. A physical product can be photographed on delivery. A service might be better represented by the work a client received and what they said afterwards.",
+          "I gave each type of business a short explanation in the setup step. A seller can recognise their work in the description and then choose the closest category. That choice gives the rest of the profile a starting point."
+        ],
+        "frames": [
+          {
+            "file": "proofpage3",
+            "caption": "The seller chooses what they offer and a category, with the purpose of the profile explained alongside the form.",
+            "after": 2
+          }
+        ]
+      },
+      {
+        "label": "Verification",
+        "title": "Name the check behind the badge",
+        "text": [
+          "I separated the individual checks so a buyer can see what the platform has confirmed. A pending document, a partial verification and a check that is unavailable each leave a different gap in what the buyer knows.",
+          "I worked through five labels. Verified and partially verified describe the checks that succeeded. Pending tells the buyer a decision is still open. Unverified means the buyer has no confirmation to rely on. Unavailable means there is no check to inspect. Those last two can look identical if the interface just leaves the field blank."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "proofpage1",
+            "caption": "In the directory, buyers can compare the badges on different profiles before opening a seller’s page."
+          }
+        ]
+      },
+      {
+        "label": "Evidence",
+        "title": "Let the buyer look for a track record",
+        "text": [
+          "A document can tell you who the vendor is. It takes a different kind of evidence to decide whether you want to work with them. I grouped completed work, reviews and responsiveness so a buyer could scan for a signal they cared about and open the supporting details.",
+          "A gallery answers “Can they do this kind of work?” A review adds another person’s experience of the delivery. I wanted someone who arrived through a referral to be able to inspect those two things separately before deciding to get in touch."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/vendor",
+            "caption": "ProofPage’s public example opens with the seller’s profile, trust signals and a gallery of previous work."
+          }
+        ]
+      },
+      {
+        "label": "Protection",
+        "title": "Draw a boundary around the booking",
+        "text": [
+          "For the proposed Buyer Protection flow, I worked through what would happen after a customer chose a seller. The buyer needed a way to see how protection would work and which conditions would apply before they paid.",
+          "The public page captured here still says “Coming soon”. That difference matters. A visitor can look at evidence about a vendor today. They cannot infer from a badge that this particular transaction is covered."
+        ],
+        "frames": [
+          {
+            "file": "proofpage2",
+            "caption": "My design for explaining Buyer Protection, including the steps in the proposed flow.",
+            "after": 1
+          },
+          {
+            "after": 2,
+            "file": "screens/protection",
+            "caption": "The public page marks Buyer Protection as coming soon. The distinction matters when a buyer is deciding what a verification badge covers."
+          }
+        ]
+      }
+    ],
+    "tint": "#a6dcc2",
+    "introFrame": {
+      "file": "screens/proofpage",
+      "caption": "ProofPage’s public introduction pairs the seller’s offer with an example of the information they can share."
+    },
+    "reflection": {
+      "title": "Making the limits visible",
+      "text": "I’d judge a profile by what a buyer can accurately explain after closing it. They should be able to say what the platform checked, what came from the seller and which questions they still need to ask before sending money."
+    }
+  },
+  "copylint": {
+    "title": "CopyLint",
+    "headline": "Does “Remove” mean the same thing as “Delete”?",
+    "summary": "I kept finding “Delete” and “Remove” used for the same action in Figma files at Gopaddi. I designed and built CopyLint, a plugin that flags unclear wording and inconsistencies before handoff. Designers can compare the original with a suggestion, edit it or dismiss it when the distinction is intentional.",
+    "description": "I was rereading screens by hand to catch things like a confirmation button labelled “Yes” or an action that changed names halfway through a flow. At Gopaddi, those details kept turning up late in design reviews, even when the components themselves were consistent.\n\nI built CopyLint end to end with Preact, TypeScript and Groq. The plugin scans text inside Figma and groups findings by clarity, consistency and tone. I kept the editing decision with the designer because a word like “remove” can be exactly right in one place and dangerously vague in another.",
+    "facts": [
+      [
+        "Role",
+        "Designer and Builder"
+      ],
+      [
+        "Stack",
+        "Preact, TypeScript, Groq"
+      ],
+      [
+        "Status",
+        "Working plugin"
+      ]
+    ],
+    "sections": [
+      {
+        "label": "In Figma",
+        "title": "Make a scan easy to act on",
+        "text": [
+          "I built the plugin with Preact and TypeScript. A designer starts a scan from Figma and reviews findings grouped by consistency, clarity and tone. Grouping them helped me see when several flags came from one vocabulary decision.",
+          "Consider a file with three versions of a confirmation dialog. It is easy to read each one in isolation and miss that the action has three names. Looking at the flagged phrases together helps a designer decide whether one decision can resolve the whole group."
+        ]
+      },
+      {
+        "label": "Judgement",
+        "title": "Sometimes both words are right",
+        "text": [
+          "Removing someone from a team can leave their account intact. Deleting the account is a different action. A tool can spot the difference in wording without knowing whether the distinction is intentional.",
+          "I put the original and suggestion together, with the option to edit or dismiss. The plugin never silently replaces the designer’s text.",
+          "The example scan flags “Submit Form” for casing and suggests “Submit form”. That is easy to check against the rest of the buttons. The suggestion “Click here to continue.” deserves another look. It removes filler, but the reader still has to guess what happens next. I’d check the destination before accepting that edit."
+        ],
+        "frames": [
+          {
+            "after": 3,
+            "file": "copylint0",
+            "caption": "Three findings in the review panel. “Fix this” applies one change and “Fix for all” accepts the group."
+          }
+        ]
+      },
+      {
+        "label": "Implementation",
+        "title": "Getting a suggestion back to the right layer",
+        "text": [
+          "I used TypeScript and create-figma-plugin for the code that talks to the Figma document. The panel runs in an iframe, where I used Preact for the review interface. The two sides have to agree on which piece of text a suggestion belongs to.",
+          "Two buttons can both say “Continue” and lead to completely different actions. A replacement needs to follow the layer the designer reviewed. Looking up the string alone would make the most common labels the easiest ones to change by mistake."
+        ],
+        "frames": []
+      },
+      {
+        "label": "Speed",
+        "title": "Keep the review short enough to use",
+        "text": [
+          "I chose a smaller language model through Groq to keep the wait short. The trade-off is nuance, which made the decision to leave each edit with the designer even more important.",
+          "I used Llama 3.1 8B Instant for the scan. A short label often leaves out the information needed to judge it. A model can flag “Yes” as vague, but the surrounding dialog tells the designer whether “Cancel booking” or “Leave team” is the right replacement."
+        ]
+      },
+      {
+        "label": "Failure states",
+        "title": "A failed scan should never look like a clean file",
+        "text": [
+          "A scan with no suggestions and a scan that could not finish can both leave an empty panel. I designed separate states for setup, loading, key problems, failed requests and a clean result. Only a completed check should let someone leave the file thinking the copy has been reviewed.",
+          "I separated the recovery steps too. A missing key sends the designer back to setup. A request that failed after setup should let them try the scan again. A successful scan with no findings should be explicit about having finished."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "copylint1",
+            "caption": "An early setup screen for the Claude version of the plugin. The later implementation uses Groq."
+          }
+        ]
+      }
+    ],
+    "introFrame": {
+      "file": "copylint3",
+      "caption": "The designer starts a scan from the plugin inside Figma."
+    },
+    "tint": "#e1d5ff",
+    "reflection": {
+      "title": "Where I wanted the tool to stop",
+      "text": "I wanted help finding the wording I had stopped noticing after hours in the same file. The most valuable part of the review is still the moment I look at the original action, read the suggestion and decide whether the two mean the same thing."
+    }
+  },
+  "design-engineering-lab": {
+    "title": "Design engineering lab",
+    "headline": "Five small ways to test how an interaction feels",
+    "summary": "How slowly should a paper crane fall? How quickly should a keypress make a sound? I designed and coded five browser games to test how timing changes the feel of an interaction. In Crane Flight, I tuned the rise and fall of the paper bird. In Type Rift, I used Web Audio to give each keystroke a beat.",
+    "description": "I wanted to know whether I could make a paper crane feel light using only the way it responds to a player’s input. A still image could show the folds in the paper. To judge the flight, I needed to build it and play it.\n\nI took five games from concept through visual design, sound and frontend development using HTML, CSS, JavaScript and Web Audio. Each game gave me a different interval to tune, from the instant a ball strikes a brick in Voidbreak to the last few seconds before a prize wheel stops.",
+    "facts": [
+      [
+        "Role",
+        "Designer and Builder"
+      ],
+      [
+        "Format",
+        "Playable web experiments"
+      ],
+      [
+        "Tools",
+        "HTML, CSS, JavaScript, Web Audio"
+      ]
+    ],
+    "sections": [
+      {
+        "label": "Movement",
+        "title": "How heavy is a paper crane?",
+        "text": [
+          "In Crane Flight, I could change how quickly the crane rose and how long it took to fall. A small change in that rhythm could make the same artwork feel weightless or difficult to steer. In Voidbreak, a brick breaker, I wanted the opposite sensation. A collision needed to feel decisive.",
+          "The gap between two obstacles gave me a way to judge the controls. If the crane climbed too far, one tap could put the player in trouble. If it fell too quickly, the player had to tap constantly just to keep it level. I wanted room for a small correction after a badly timed tap."
+        ],
+        "frames": [
+          {
+            "file": "motion/crane-flight",
+            "caption": "Crane Flight in motion. Watch the brief rise after each input and the curve back down.",
+            "after": 1,
+            "video": true
+          }
+        ]
+      },
+      {
+        "label": "Feedback",
+        "title": "Listen to a keystroke",
+        "text": [
+          "Type Rift gave me a much smaller interval to work with. The feedback for one letter has to register before the next key lands. I used visual changes and short sounds to mark input without interrupting the typing rhythm.",
+          "I put the most immediate response where the player is already looking, on the current character. Speed and accuracy can wait for a glance between words. A player who has to look up to find out which key they missed loses their place twice."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/typing",
+            "caption": "A mistyped letter changes colour in the line itself. Speed, accuracy and time update above it."
+          },
+          {
+            "file": "motion/type-rift",
+            "caption": "A recorded run of Type Rift. The cursor, typed letters and performance numbers respond at different speeds.",
+            "after": 2,
+            "video": true
+          }
+        ]
+      },
+      {
+        "label": "Sound",
+        "title": "From typing a beat to building one",
+        "text": [
+          "I carried that timing question into Mood Drum. In Type Rift the player is concentrating on a word and the sound accompanies each key. In the drum sequencer the player is listening for the pattern itself.",
+          "Each row holds a different sound. Reading down a column shows what will play together. Reading along a row shows how often that sound will return. Changing one cell lets the player hear the difference on the next loop."
+        ],
+        "frames": [
+          {
+            "file": "motion/mood-drum",
+            "caption": "Building a loop in Mood Drum. The coloured squares show which steps are active for each sound.",
+            "after": 1,
+            "video": true
+          }
+        ]
+      },
+      {
+        "label": "Timing",
+        "title": "When should the next target appear?",
+        "text": [
+          "In Whack-a-Mole the challenge is how long the player has to react. In the prize wheel, the outcome is already determined while the player watches it slow down. I paired the random selection with a deceleration that lets the eye follow the final few segments.",
+          "For the mole, I kept the score outside the area the player is trying to hit. The prize wheel needs the opposite kind of attention. The player has already done their part, so the last few moments can be spent following a single segment towards the pointer."
+        ],
+        "frames": [
+          {
+            "after": 1,
+            "file": "screens/game",
+            "caption": "A round in progress. The timer and score stay above the board while the target moves."
+          }
+        ]
+      }
+    ],
+    "tint": "#f6bbd8",
+    "introFrame": {
+      "file": "crane-flight",
+      "caption": "Crane Flight, the first of five browser games I designed and built."
+    },
+    "reflection": {
+      "title": "Play the smallest complete interaction",
+      "text": "I used HTML, CSS, JavaScript and Web Audio to work on the response to each input. Playing through a miss, a hit and a restart told me where a pause helped the player read the result and where it just made them wait."
+    }
+  }
+}

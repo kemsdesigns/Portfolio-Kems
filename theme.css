@@ -1,0 +1,81 @@
+:root{--surface:#f2f0ee;--edge-light:#ffffffc9;--edge-dark:#28131f0f;--shadow:#56172b11}
+[data-theme=dark] body{
+ --paper:#090908;--ink:#f9f8f3;--line:#363633;--mute:#bebdb7;--tint:#191918;
+ --surface:#20201e;--edge-light:#ffffff24;--edge-dark:#0003;--shadow:#0003
+}
+body{transition:background-color .32s,color .22s}
+header .brand img{width:35px;height:35px}
+header .brand:hover img{transform:rotate(22deg) scale(1.08)}
+.utilities{display:flex;align-items:center;gap:16px}
+#appearance{
+ display:flex;align-items:center;justify-content:space-between;position:relative;
+ width:68px;height:36px;padding:0 9px;border-radius:40px;isolation:isolate;
+ background:linear-gradient(155deg,#fff9,#f5f2f55e),#33213416;
+ -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+ box-shadow:inset 0 1px 1px #fffe,inset 0 -1px 2px #48303a0d,0 0 0 1px #4230391a,0 2px 6px #27152509
+}
+#appearance[aria-checked=true]{
+ background:linear-gradient(155deg,#ffffff33,#ffffff0d),#dbd6e11c;
+ box-shadow:inset 0 1px 1px #ffffff3b,inset 0 -1px 2px #ffffff0a,0 0 0 1px #ffffff26,0 2px 6px #0002
+}
+#appearance:focus-visible{outline:2px solid var(--rose,#eb397d);outline-offset:4px
+}
+#appearance:before{
+ content:'';position:absolute;left:3px;top:3px;z-index:-1;
+ width:30px;height:30px;border-radius:50%;background:#fff;
+ box-shadow:0 1px 4px #24131c26,0 3px 7px #24131c0d;transition:transform .38s cubic-bezier(.24,1.28,.35,1),background .25s
+}
+#appearance svg{width:18px;height:18px;stroke-width:1.9;transition:transform .4s,color .3s;color:#67646b}
+#appearance[aria-checked=true] svg:first-child{color:#fff}
+#appearance[aria-checked=false] svg:first-child{color:#2c272b}
+#appearance[aria-checked=true]:before{transform:translateX(32px)}
+#appearance[aria-checked=true] svg:last-child{color:#3c1125;transform:rotate(-18deg)}
+#appearance:hover svg:first-child{transform:rotate(45deg)}
+/* Glossy pink primary controls, with a quieter companion surface. */
+:is(header .pill.contact,.pill.dark,.conversation form button,.filters button[aria-pressed=true],.suggestions button:first-child){
+ background:linear-gradient(174deg,#ffabcb,#ff82b1 64%,#ff77a9);
+ color:#3a0e21;border:1px solid #ec659750;
+ box-shadow:inset 0 2px 3px #ffffff95,inset 0 -2px 3px #c3296026,0 3px 8px #cb356315
+}
+header .pill.contact{height:44px;padding:0 21px;gap:10px;font-weight:500;font-size:15px}
+:is(.suggestions button:not(:first-child),.emails button,#copyAddress,.filters button[aria-pressed=false],.arrows button,.conversation form button:hover,.resume .under,#wave){
+ color:var(--ink);background:var(--surface);border:1px solid var(--edge-dark);
+ box-shadow:inset 0 2px 3px var(--edge-light),inset 0 -2px 3px var(--edge-dark),0 2px 4px var(--shadow)
+}
+:is(#copyAddress,.resume .under,#wave){border-radius:32px;padding:10px 17px}
+:is(.suggestions button,.emails button,.filters button,.arrows button,.pill,#copyAddress,.resume .under,#wave,.conversation form button){transition:transform .2s,filter .2s}
+:is(.suggestions button,.emails button,.filters button,.arrows button,.pill,#copyAddress,.resume .under,#wave,.conversation form button):hover{transform:translateY(-2px);filter:brightness(1.045)}
+:is(.suggestions button,.emails button,.filters button,.arrows button,.pill,#copyAddress,.resume .under,#wave,.conversation form button):active{transform:translateY(1px) scale(.97)}
+.conversation textarea{color:var(--ink)}
+.contactSheet svg,.copyDemo button{color:#241b21}
+[data-theme=dark] :is(.role,.elsewhere,.sectionTitle>a,.workIndex small,.contactSheet small,.systemPair p,.conversation small),[data-theme=dark] #landing h2{color:var(--mute)}
+[data-theme=dark] :is(.workIndex .chosen span,.workIndex .chosen svg,.roll em,.playgroundPage em,.directory a.current>small,footer a:hover,.back:hover,.socials a:hover,.next:hover),[data-theme=dark] #landing :is(.elsewhere,.sectionTitle,.systemPair,.contactLinks,footer,#hello p) a:hover{color:#ff97bc}
+[data-theme=dark] #hello p a{text-decoration-color:#705967}
+[data-theme=dark] .conversation{background:#181817}
+[data-theme=dark] :is(.conversation form,.chat p){background:#262624}
+[data-theme=dark] .conversation textarea::placeholder{color:#c4b9bf}
+[data-theme=dark] .conversation .suggestions button:not(:first-child){--surface:#484048}
+[data-theme=dark] .tokenLab{background:#423654}
+[data-theme=dark] .copyDemo{background:#543936}
+[data-theme=dark] .tester{background:#252127;border:1px solid var(--line)}
+[data-theme=dark] .print{background:#20201f}
+[data-theme=dark] :is(.spread .full,article>.full,.contactSheet button div,#glimpse img,.project-grid figure){background:#171715}
+[data-theme=dark] .spread[data-project] .full{background:#171715}
+@media(max-width:1030px){.utilities{gap:10px}header .brand img{width:31px;height:31px}header .pill.contact{padding:0 16px}}
+@media(max-width:760px){
+ .utilities{gap:9px}
+ header .brand img{width:28px;height:28px}
+ header .pill.contact{font-size:13px;height:37px;padding:0 13px;gap:5px}
+ #appearance{height:32px;width:60px;padding:0 8px}
+ #appearance svg{width:16px;height:16px}
+ #appearance:before{width:26px;height:26px}
+ #appearance[aria-checked=true]:before{transform:translateX(28px)}
+ .resume .under{padding:9px 12px}
+}
+@media(max-width:380px){header .pill.contact svg{display:none}header .pill.contact{padding:0 10px}.utilities{gap:6px}header .brand{gap:4px;font-size:15px}header .brand img{width:24px;height:24px}}
+@media(max-width:365px){
+ header .brand span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ header .brand img{width:32px;height:32px}
+ .utilities{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){body,#appearance:before,#appearance svg{transition:none}}

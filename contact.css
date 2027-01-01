@@ -1,0 +1,143 @@
+.inbox{
+ width:min(100%,672px);margin:0 auto 40px;--gap:clamp(12px,1.45vw,16px);
+ --card:#f6f6f8;--subtle:#65656c;--sheet:white;--chat:#e9e9ed;--accent:#bb175c;
+ color:var(--ink);letter-spacing:-.018em
+}
+[data-theme=dark] .inbox{--card:#1b1b1e;--subtle:#b8b8bf;--sheet:#29292e;--chat:#303034;--accent:#ff96be}
+.inbox h1{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.thread,.contactCard{background:var(--card);border-radius:clamp(24px,3vw,32px)}
+.thread{padding:24px;margin-bottom:var(--gap)}
+.contactMessages{height:210px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:20px;padding:16px 22px 12px}
+.contactMessages>*{flex:none}
+.contactPortrait{flex:none;width:46px;height:46px;object-fit:cover;object-position:50% 33%;border-radius:50%}
+.incoming{display:flex;align-items:center;gap:10px;max-width:81%;align-self:flex-start}
+.incoming>div>span{display:block;margin:0 0 3px 15px;color:var(--subtle);font-size:14px}
+.message{position:relative;padding:10px 17px;line-height:1.28;font-size:clamp(17px,2vw,20px);letter-spacing:-.022em;border-radius:24px;overflow-wrap:anywhere;white-space:pre-wrap}
+.incoming .message{background:var(--chat);max-width:356px}
+.message::before{content:"";position:absolute;bottom:0;width:17px;height:16px;background:inherit;clip-path:path('M0 16Q9 12 7 0H17V10Q12 16 0 16Z');left:-5px}
+.outgoing{background:#ca2467;color:white;align-self:flex-end;max-width:80%}
+.outgoing::before{left:auto;right:-5px;transform:scaleX(-1)}
+.opener:hover{background:#ae1856}
+.composer,.entry,.draftActions{display:flex;align-items:center;gap:16px}
+.composer{margin-top:18px;--seal:var(--card)}
+.composer a{color:var(--subtle);display:grid;place-items:center;width:32px;height:44px}
+.composer a:hover{color:var(--accent)}
+.composer a svg{width:28px;height:27px}
+.contactLogo{stroke:none;fill:currentColor}
+.entry{flex:1;min-width:0;border:2px solid var(--line);border-radius:26px;padding:5px;gap:6px}
+.entry:focus-within{border-color:var(--accent)}
+.entry textarea{width:100%;min-width:0;resize:none;border:0;outline:none;background:none;color:inherit;font:inherit;font-size:17px;line-height:24px;min-height:34px;max-height:82px;padding:5px 0 5px 12px}
+.entry textarea::placeholder{color:var(--subtle)}
+.entry button{display:grid;place-items:center;border-radius:100%;width:34px;height:34px;flex:none;background:#ca2467;color:white}
+.entry button svg{rotate:-45deg;stroke-width:2.6}
+.entry button:disabled{background:var(--subtle);opacity:.4;cursor:default}
+.draftActions{margin-top:18px;justify-content:flex-end}
+.draftActions a{font-size:16px}
+.draftActions button{font-size:14px;color:var(--subtle);text-decoration:underline;text-underline-offset:4px}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.contactCard{
+ --pad:clamp(18px,3vw,24px);--mark:54px;--border:var(--line);--detail:var(--subtle);
+ position:relative;overflow:hidden;isolation:isolate;min-width:0;
+ display:grid;grid-template-rows:auto 1fr auto;gap:16px;aspect-ratio:1;min-height:296px;padding:var(--pad)
+}
+.cardHead,.contactIdentity,.contactAction,.appMark{display:flex;align-items:center}
+.cardHead{justify-content:space-between;gap:6px}
+.contactIdentity{font-size:17px;font-weight:700;line-height:1.25;gap:9px;min-width:0;letter-spacing:-.03em}
+.contactIdentity>span>span{display:block;font-size:14px;font-weight:400;letter-spacing:-.012em;color:var(--detail);margin-top:2px}
+.appMark{width:var(--mark);height:var(--mark);justify-content:center;color:white;flex:none}
+.appMark svg{width:33px;height:33px}
+.contactAction{height:46px;border-radius:36px;justify-content:center;gap:10px;border:2px solid var(--border);font-weight:500;font-size:17px}
+.contactAction svg{width:17px;height:17px;stroke-width:2}
+.emailCard{--wash:linear-gradient(160deg,#1941a9,#337be5);--seal:#2965cc}
+.mailPaper{
+ display:flex;flex-direction:column;justify-content:space-between;margin-right:calc(-1 * var(--pad));
+ background:var(--sheet);border-left:4px solid #a6aff4;border-radius:3px 0 0 3px;
+ padding:16px 17px 16px 18px;font-size:14px;box-shadow:0 2px 14px #08081a10;min-width:0
+}
+.mailPaper b{font-weight:500;margin-right:9px}
+.draftPreview{color:var(--detail);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xCard{--wash:#000}
+.xCard .appMark svg{width:30px;height:30px}
+.profileBio{font-size:clamp(20px,3vw,23px);line-height:1.32;letter-spacing:-.027em;align-self:center;text-wrap:pretty}
+.profileBio span{color:var(--accent)}
+/* The same gradient fills the app icon and the expanded preview. */
+.instagramCard{--wash:radial-gradient(ellipse at 19% 112%,#ffcc51 1%,#fd593e 32%,#dd1674 55%,#9d24ba 75%,#5346d4 99%)}
+.photoRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-self:center}
+.photoRow>span{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:5px}
+.photoRow img{position:absolute;max-width:none;display:block;transform-origin:50% 42%}
+/* Center each tile on the artwork inside the phone. */
+.photoRow>span:first-child img{width:435%;left:-288%;top:-48%}
+.photoRow>span:nth-child(2) img{width:280%;left:-90%;top:-97%}
+.photoRow>span:last-child img{width:198%;left:-49%;top:-24%}
+/* Grow the icon background in place, keeping the logo on screen throughout. */
+.contactCard::before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ top:var(--pad);right:var(--pad);width:var(--mark);height:var(--mark);
+ border-radius:12px;background:var(--wash);box-shadow:0 3px 5px #0002,inset 0 1px 1px #fff3
+}
+.contactCard:is(:hover,:focus-visible,:active){color:white;--detail:#fffe;--border:#fffb;--sheet:#ffffff18}
+.contactCard:is(:hover,:focus-visible,:active)::before{
+ top:0;right:0;width:100%;height:100%;border-radius:inherit;box-shadow:none
+}
+.contactCard:is(:hover,:focus-visible,:active) .contactAction{background:#0003}
+.inbox .xCard:is(:hover,:focus-visible,:active) .profileBio span{color:white}
+@media(prefers-reduced-motion:no-preference){
+ .contactCard::before{transition-property:width,height,top,right,border-radius,box-shadow;transition-duration:.4s;transition-timing-function:cubic-bezier(.4,0,.2,1)}
+ .contactCard,.contactIdentity>span>span,.profileBio span,.draftPreview{transition:color .18s .1s}
+ .mailPaper,.contactAction{transition:background-color .25s .08s,border-color .25s .08s}
+ .contactAction svg,.appMark{transition:transform .4s var(--ease)}
+ .contactCard:is(:hover,:focus-visible) .contactAction svg{transform:translate(2px,-2px)}
+ .contactCard:is(:hover,:focus-visible) .appMark{transform:scale(1.08)}
+ .photoRow>span,.photoRow img{transition:transform .42s var(--ease)}
+ .instagramCard:is(:hover,:focus-visible) .photoRow>span{transform:translateY(-4px)}
+ .instagramCard:is(:hover,:focus-visible) .photoRow img{transform:scale(1.06)}
+ .photoRow>span:first-child img{transform-origin:77.6% 40%}
+ .instagramCard:is(:hover,:focus-visible) .photoRow>span:nth-child(2){transition-delay:45ms}
+ .instagramCard:is(:hover,:focus-visible) .photoRow>span:nth-child(3){transition-delay:90ms}
+ .contactMessages>*{animation:bubble-in .29s ease-out both}
+ .opener{animation-delay:.24s}
+ .contactMessages .outgoing+.incoming{animation-delay:.16s}
+ @keyframes bubble-in{from{opacity:0;transform:translateY(7px)}}
+}
+@media(max-width:725px){
+ .inbox{max-width:410px}
+ .thread{padding:16px}
+ .contactMessages{padding:6px 6px;height:202px;gap:15px}
+ .incoming{max-width:98%;gap:6px}
+ .incoming img{width:34px;height:34px}
+ .message{padding:10px 14px}
+ .composer a{display:none}
+ .ways{grid-template-columns:1fr}
+ .contactCard{aspect-ratio:auto;min-height:clamp(300px,90vw,355px);--pad:clamp(16px,6vw,24px)}
+ .profileBio{font-size:clamp(20px,6vw,25px)}
+ .draftActions{gap:8px;justify-content:space-between;padding-right:5px}
+ .draftActions a{font-size:14px;white-space:nowrap}
+ .photoRow>span{width:100%;max-height:137px}
+}
+@media(max-width:356px),(min-width:726px) and (max-width:765px){
+ .contactIdentity{font-size:15px}
+ .contactIdentity>span>span,.mailPaper{font-size:13px}
+ .contactCard{--mark:44px}
+ .contactPortrait{width:36px;height:36px}
+ .mailPaper{padding-inline:11px}
+}
+.playCard{--wash:linear-gradient(140deg,#df4488,#8d155a)}
+.playPreview{display:grid;position:relative;place-items:center;min-height:96px}
+.playPreview img{position:absolute;width:100%;height:118%;object-fit:contain;filter:drop-shadow(0 6px 5px #18071133)}
+.inbox .profileBio .inlineTool{color:inherit}
+@media(prefers-reduced-motion:no-preference){
+ .contactCard:is(:hover,:focus-visible) .appMark svg,
+ .composer a:is(:hover,:focus-visible) svg,
+ .elsewhere a:is(:hover,:focus-visible) .socialLogo{
+  animation:iconWiggle .48s ease-out;transform-origin:50% 62%
+ }
+ @keyframes iconWiggle{
+  0%,100%{transform:rotate(0)}
+  18%{transform:rotate(-11deg)}
+  38%{transform:rotate(9deg)}
+  57%{transform:rotate(-6deg)}
+  76%{transform:rotate(3deg)}
+ }
+ .playPreview img{transition:transform .38s var(--ease)}
+ .playCard:is(:hover,:focus-visible) .playPreview img{transform:translateY(-3px) scale(1.08)}
+}

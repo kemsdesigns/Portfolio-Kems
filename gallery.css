@@ -1,0 +1,125 @@
+#landing #explorations{
+ width:min(90vw,1480px);margin:auto;padding:clamp(64px,12svh,140px) 0 0;border:0
+}
+.galleryHeading{text-align:left;margin-bottom:clamp(32px,5vw,68px)}
+#landing :is(#explore-title,#collab-title){
+ font:500 clamp(36px,5.5vw,88px)/1.1 Aeonik;letter-spacing:-.056em;margin:0;color:var(--ink)
+}
+#landing :is(#explore-title,#collab-title) em{
+ font:600 1.1em/1 'Dancing Script',cursive;letter-spacing:-.035em;color:var(--reading-ink)
+}
+.galleryHeading>div{margin-top:18px;max-width:52ch}
+.galleryHeading p,.collaborate p{
+ font-size:clamp(17px,1.5vw,21px);line-height:1.48;letter-spacing:-.018em;color:var(--mute);margin:0 0 1em
+}
+:is(.galleryHeading,.collaborate) .pill.dark{width:fit-content;padding:12px 20px;gap:12px;font-size:16px}
+.artGrid{
+ scroll-margin-top:calc(var(--header) + 24px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:clamp(32px,4vw,64px) clamp(16px,2vw,32px)
+}
+.piece{display:flex;flex-direction:column;min-width:0;text-align:left;gap:6px}
+.pieceLabel,.pieceTitle{width:100%}
+.pieceLabel{color:var(--mute);font-size:clamp(15px,1.2vw,18px);line-height:1.42;letter-spacing:-.012em;text-wrap:pretty}
+.pieceTitle{font-size:clamp(18px,1.8vw,28px);font-weight:500;letter-spacing:-.035em;line-height:1.2}
+.pieceImage{
+ display:block;position:relative;aspect-ratio:var(--preview-ratio,4/3);width:100%;overflow:hidden;
+ margin-bottom:clamp(6px,1vw,12px);border-radius:clamp(16px,1.8vw,28px);background:var(--backdrop)
+}
+.pieceImage :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.piece:is(:focus-visible,:hover){color:var(--reading-ink)}
+.galleryDock{
+ position:sticky;bottom:max(20px,env(safe-area-inset-bottom));z-index:4;
+ margin:26px auto 0;display:flex;width:max-content;max-width:100%;padding:5px;
+ border:1px solid var(--line);border-radius:50px;background:color-mix(in srgb,var(--surface) 87%,transparent);
+ backdrop-filter:blur(20px);box-shadow:0 8px 24px #0002
+}
+.galleryDock button{flex:auto;border-radius:50px;font-size:16px;font-weight:500;padding:10px 20px;color:var(--mute)}
+.galleryDock button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.galleryDock button[aria-pressed=false]:hover{color:var(--reading-ink)}
+.viewerFoot,.viewerTop,.originals{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.artViewer button{
+ display:grid;place-items:center;border:1px solid var(--line);border-radius:100%;width:42px;height:42px;flex:none
+}
+.viewerFoot button:first-child svg{rotate:180deg}
+.artViewer button:enabled:hover{background:var(--surface);color:var(--reading-ink)}
+.artViewer{
+ width:min(94vw,1180px);max-height:95dvh;color:var(--ink);background:var(--paper);border:1px solid var(--line);
+ padding:16px 20px;border-radius:24px
+}
+.artViewer::backdrop{background:#040307d6;backdrop-filter:blur(12px)}
+.viewerTop strong{font-size:20px;letter-spacing:-.025em;font-weight:500}
+.viewerTop small{color:var(--mute);display:block;font-size:14px;line-height:1.35;margin-top:3px}
+.viewerTop button{font:300 28px/1 Aeonik}
+.artStage{height:min(70dvh,calc(94dvh - 162px));margin:14px 0}
+.artStage :is(img,video){width:100%;height:100%;object-fit:contain;display:block}
+.originals{justify-content:center;flex-wrap:wrap;font-size:15px;color:var(--mute)}
+.originals a:hover{color:var(--reading-ink)}
+.serviceFinish{position:relative;width:100%}
+#landing .collaborate{width:min(90vw,620px);margin:auto;padding:clamp(90px,18svh,220px) 0}
+#landing #collab-title{font-size:clamp(35px,4vw,58px);margin-bottom:36px}
+.collaborate p{display:flex;gap:18px;align-items:flex-start;margin-bottom:24px}
+.collaborate strong{font-weight:500;color:var(--ink)}
+.collaborate .decal{position:static;flex:none;width:2em;height:2em;rotate:-8deg}
+.collaborate p:nth-of-type(2) .decal{rotate:9deg}
+.collaborate .pill{margin-top:12px}
+@media(prefers-reduced-motion:no-preference){
+ .piece,.galleryDock button{transition:color .2s,background .22s,border-color .25s}
+ .pieceImage :is(img,video){transition:transform .5s var(--ease)}
+ .piece:is(:hover,:focus-visible) .pieceImage :is(img,video){transform:scale(1.025)}
+}
+@media(max-width:660px){
+ .artGrid{grid-template-columns:1fr;gap:32px}
+}
+@media(max-width:580px){
+ .galleryDock button{padding:10px clamp(6px,2.2vw,13px);font-size:clamp(12px,3.5vw,15px)}
+ .galleryDock{width:100%;padding:4px}
+ .pieceTitle{font-size:20px}
+ .artViewer{padding:12px;border-radius:16px}
+ .originals{font-size:14px}
+ .collaborate p{gap:12px}
+}
+
+#landing #graphics{
+ width:100vw;margin-left:calc(50% - 50vw);padding:0;
+ height:calc(100svh - var(--header) + var(--travel,0px))
+}
+.posterPin{
+ position:sticky;top:var(--header);height:calc(100svh - var(--header));
+ display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,3svh,32px);
+ background:radial-gradient(circle, color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1.35px) center/20px 20px
+}
+.posterHeader{width:min(90vw,1480px);margin-inline:auto;display:flex;gap:18px;align-items:center}
+#landing #graphics-title{font:500 clamp(21px,1.85vw,32px)/1.1 Aeonik;color:var(--ink);letter-spacing:-.035em}
+#landing .posterHeader .pill{margin-left:auto;height:44px;padding:0 18px;font-size:15px;gap:8px}
+.posterWindow{overflow:hidden;padding:20px 0;margin:-20px 0;scrollbar-width:none}
+.posterTrack{
+ position:relative;display:flex;width:max-content;padding-inline:5vw;gap:clamp(12px,1.15vw,22px);
+}
+.posterTrack button{
+ display:block;position:relative;margin-bottom:36px;height:min(40vw,57.5svh,675px);aspect-ratio:var(--ratio);flex:none;
+ border-radius:clamp(14px,1.45vw,24px);background:var(--surface);cursor:zoom-in
+}
+.posterCaption{
+ position:absolute;inset:calc(100% + 12px) 0 auto;display:flex;align-items:baseline;gap:8px;
+ text-align:left;font-size:clamp(13px,1.1vw,17px);line-height:1.3;letter-spacing:-.02em;font-weight:500
+}
+.posterCaption span{font-weight:400;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.posterTrack img{display:block;border-radius:inherit;width:100%;height:100%;object-fit:contain}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ .posterTrack button{transition:transform .36s var(--ease),box-shadow .36s}
+ .posterTrack button:is(:hover,:focus-visible){transform:scale(1.04);z-index:1;box-shadow:0 12px 28px #0003}
+}
+@media(max-width:760px),(pointer:coarse),(prefers-reduced-motion:reduce),(max-height:480px){
+ #landing #graphics{height:auto;padding:clamp(26px,5svh,62px) 0 0}
+ .posterPin{position:static;height:auto;padding-block:32px}
+ .posterWindow{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:5vw}
+ .posterTrack button{scroll-snap-align:center;height:min(80vw,63svh,540px)}
+}
+@media(max-width:580px){
+ .posterHeader{gap:clamp(5px,2vw,9px)}
+ .posterCaption{display:grid;gap:2px}
+ .posterTrack button{margin-bottom:52px}
+ #landing #graphics-title{font-size:clamp(18px,4.5vw,22px)}
+ #landing .posterHeader .pill{height:36px;font-size:12px;padding:0 11px;gap:4px}
+ .posterHeader svg{width:14px;height:14px}
+}

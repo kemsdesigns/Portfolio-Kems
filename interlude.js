@@ -1,0 +1,239 @@
+import {divider} from './divider.js?v=loops1'
+import {drops} from './drop-art.js'
+import {inlineStickers} from './stickers.js?v=explore1'
+import {gallery} from './gallery.js?v=candy2'
+
+const copy='I’m particularly good at seeing how the different parts of a product fit together.* I bring the thinking of a product designer,* the curiosity of someone who loves experimenting,* and the technical ability to build what I imagine.*'
+
+function reading(){
+ let i=0
+ return copy.split(' ').map(word=>{
+  const mark=word.endsWith('*')?`<span class="dropSlot" aria-hidden="true">${inlineStickers[i++]}</span>`:''
+  return `<span class="readWord"><span>${word.replace('*','')}</span>${mark}</span>`
+ }).join(' ')
+}
+
+export function interlude(icon){
+ return `<section id="why" aria-labelledby="why-title">
+  <div class="readingStage">
+   <h2 id="why-title">Why me?</h2>
+   <p class="readingCopy">${reading()}</p>
+   <div class="scatter" aria-hidden="true">${drops.join('')}</div>
+   <a class="pill dark invite" href="#/contact">Contact me ${icon('arrow')}</a>
+   ${divider('whyLine')}
+   <button class="replayDrop" aria-label="Replay the sticker drop" hidden></button>
+  </div>
+ </section>
+ ${gallery(icon)}`
+}
+
+const flight=.64, impact=.64, waveGap=.058
+// Piecewise free fall, with a smaller rebound after each ground contact.
+function fall(t){
+ if(t<impact)return (t/impact)**2
+ if(t<.88)return 1-.14*(1-((t-.76)/.12)**2)
+ return 1-.025*(1-((t-.94)/.06)**2)
+}
+const unit=x=>Math.max(0,Math.min(1,x))
+const rates=[1.04,1.36,.95,1.19,1.54,1.1,1.42]
+function placeStickers(paths,floor,preferredSize){
+  // Alternate high and low on narrow screens so the silhouettes stay distinct.
+  const rows=floor.width<paths.length*30?2:1
+  const inset=rows===2?12:6
+  const pitch=(floor.width-inset*2)/paths.length
+  const size=Math.min(pitch*rows*.81,Math.max(21,preferredSize))
+  paths.forEach((path,i)=>{
+   const row=i%rows
+   const width=size*[.97,1.06,.9,1,.93][i%5]
+   path.scale=width/path.size
+   path.x=floor.left+inset+pitch*(i+.5+(rows===2?(row?-.16:.16):0))-path.start
+   path.y=floor.top+floor.height*.55-path.top-width*.4-row*size*1.12+Math.sin(i*2.2)*size*.13
+  })
+}
+function paintStickers(paths,line,sounds,pitches,previous,release){
+  // A single pop per wave at the first impact. Rebounds and reverse scroll stay quiet.
+  if(release>previous){
+   const floor=line.getBoundingClientRect()
+   if(floor.top>=0&&floor.top<innerHeight){
+    pitches.forEach((rate,i)=>{
+     const hit=waveGap*i+flight*impact
+     if(previous<hit&&release>=hit)sounds.playDrop(rate,i===0 ? .65 : .46)
+    })
+   }
+  }
+  paths.forEach(({slot,art,x,y,scale,rotation,extra,delay})=>{
+   const t=unit((release-delay)/flight)
+   const descent=unit(t/impact)
+   const lift=extra?Math.min(62,y*.25)*Math.sin(Math.PI*descent):0
+   const lateral=1-(1-descent)**2
+   const zoom=(extra?unit(t*5):1)*(1+(scale-1)*lateral)
+   art.style.transform=`translate3d(${x*lateral}px,${y*fall(t)-lift}px,0) rotate(${rotation*lateral}deg) scale(${zoom})`
+   if(slot&&!extra)slot.style.setProperty('--accent-in',unit(t*4).toString())
+  })
+}
+
+export function setupReading(section,reduced,sounds){
+ const stage=section.firstElementChild
+ const words=[...stage.querySelectorAll('.readWord>span:first-child')]
+ const slots=[...stage.querySelectorAll('.dropSlot')]
+ const line=stage.querySelector('.flourish')
+ const replay=stage.querySelector('.replayDrop')
+ replay.onclick=()=>{
+  sounds.prepareSound()
+  release=0
+  request()
+ }
+ const cta=stage.querySelector('.invite')
+ let frame,active=false,paths=[],release=0,lastTime=0
+ function measure(){
+  if(!stage.clientWidth)return
+  const floor=line.getBoundingClientRect()
+  const origin=stage.getBoundingClientRect()
+  const extras=[...stage.querySelectorAll('.scatter .decal')]
+  const starts=slots.map(slot=>slot.getBoundingClientRect())
+  const simple=reduced.matches||section.offsetHeight<=stage.offsetHeight
+  const inline=simple?[]:slots.map(slot=>slot.querySelector('svg'))
+  if(simple)slots.forEach(slot=>{
+   slot.style.removeProperty('--accent-in')
+   slot.querySelector('svg').style.removeProperty('transform')
+  })
+  const angles=[-43,31,16,-27,32,-18,-21,21,-33,12,-8,18,14,-25,22,9,-14,-23,6,-17,21,16]
+  paths=[...inline,...extras].map((art,i)=>{
+   const extra=i>=inline.length
+   const slot=slots[i%slots.length]
+   const r=starts[i%slots.length]
+   if(extra){
+    art.style.left=r.left-origin.left+'px'
+    art.style.top=r.top-origin.top+'px'
+    art.style.width=r.width+'px'
+    art.style.height=r.height+'px'
+   }
+   // Each wave comes from several different words.
+   const wave=i%rates.length
+   return {slot,extra,art,start:r.left+r.width/2,top:r.top+r.height/2,
+    size:r.height,rotation:angles[i],delay:wave*waveGap}
+  }).sort((a,b)=>a.start-b.start)
+  placeStickers(paths,floor,starts[0].height*1.16)
+  request()
+ }
+ function request(){
+  if(!frame&&active)frame=requestAnimationFrame(paint)
+ }
+ function paint(time){
+  frame=0
+  if(!stage.clientWidth)return
+  const height=stage.offsetHeight, distance=section.offsetHeight-height
+  const simple=reduced.matches||distance<1
+  const progress=simple?1:unit((parseFloat(getComputedStyle(stage).top)-section.getBoundingClientRect().top)/distance)
+  const cursor=unit((progress+.045)/.755)*(words.length+2)
+  words.forEach((word,i)=>{
+   const opacity=simple?1:.26+.74*unit((cursor-i)/2)
+   word.style.opacity=opacity.toFixed(2)
+  })
+  const target=progress>=.71?1:0
+  const dt=Math.min(40,time-lastTime)
+  lastTime=time
+  // Finish the drop even when the reader pauses on the final word.
+  const previous=release
+  if(simple)release=1
+  else if(release!==target){
+   if(target&&!release)sounds.prepareSound()
+   release+=Math.sign(target-release)*Math.min(Math.abs(target-release),dt/(target?1460:480))
+   request()
+  }
+  paintStickers(paths,line,sounds,rates,simple?release:previous,release)
+  replay.hidden=simple||release<1||!target
+  cta.style.opacity=unit((progress-.65)/.08)
+  cta.style.pointerEvents=progress<.69?'none':''
+ }
+ // Keep Contact me reachable when someone tabs through the project list.
+ cta.addEventListener('focus',()=>{
+  if(!cta.matches(':focus-visible')||reduced.matches)return
+  const distance=section.offsetHeight-stage.offsetHeight
+  if(distance<=0)return
+  const offset=section.getBoundingClientRect().top-parseFloat(getComputedStyle(stage).top)
+  if(offset>-.69*distance)window.scrollBy({top:offset+.85*distance,behavior:'instant'})
+ })
+ const observer=new IntersectionObserver(([e])=>{
+  active=e.isIntersecting
+  if(active)measure()
+ },{rootMargin:'200px'})
+ observer.observe(section)
+ const resize=new ResizeObserver(measure)
+ resize.observe(stage)
+ resize.observe(stage.querySelector('p'))
+ window.addEventListener('scroll',request,{passive:true})
+ reduced.addEventListener('change',measure)
+ document.fonts.ready.then(measure)
+}
+
+export function setupServiceDrop(section,reduced,sounds){
+ const finish=section.nextElementSibling
+ const line=finish.querySelector('.serviceLine')
+ const button=section.querySelector('.pill')
+ const stickers=[...finish.querySelectorAll('.scatter .decal')]
+ const pitches=[1.24,.98,1.41,1.08,1.33,1.02,1.52]
+ let paths=[],frame=0,release=0
+
+ // Keep the burst in the open space between the project button and the scribble.
+ function measure(){
+  if(!section.clientWidth)return
+  const floor=line.getBoundingClientRect()
+  const origin=finish.getBoundingClientRect()
+  const room=floor.top-button.getBoundingClientRect().bottom
+  const size=Math.min(50,Math.max(22,floor.width*.031))
+  paths=stickers.map((art,i)=>{
+   const start=floor.left+floor.width*(.14+.72*(i+.5)/stickers.length)
+   const top=floor.top-room*(.63+.11*Math.sin(i*2.3))
+   art.style.width=art.style.height=size+'px'
+   art.style.left=start-origin.left-size/2+'px'
+   art.style.top=top-origin.top-size/2+'px'
+   return {art,extra:true,start,top,size,rotation:Math.round(Math.sin(i*1.82)*27),delay:i%pitches.length*waveGap}
+  })
+  placeStickers(paths,floor,size)
+  paintStickers(paths,line,sounds,pitches,release,release)
+ }
+ function settle(value){
+  cancelAnimationFrame(frame)
+  frame=0
+  release=value
+  paintStickers(paths,line,sounds,pitches,value,value)
+ }
+ function update(){
+  const floor=line.getBoundingClientRect()
+  if(!floor.width||floor.top>=innerHeight)return settle(0)
+  if(reduced.matches||floor.bottom<=0||document.hidden)return settle(1)
+  if(frame||release===1)return
+  measure()
+  sounds.prepareSound()
+  const start=performance.now()
+  function tick(now){
+   const previous=release
+   release=unit((now-start)/1280)
+   paintStickers(paths,line,sounds,pitches,previous,release)
+   frame=release<1?requestAnimationFrame(tick):0
+  }
+  frame=requestAnimationFrame(tick)
+ }
+ const resize=new ResizeObserver(measure)
+ resize.observe(section)
+ resize.observe(finish)
+ const observer=new IntersectionObserver(update,{threshold:[0,.1,1]})
+ observer.observe(line)
+ reduced.addEventListener('change',update)
+ document.addEventListener('visibilitychange',update)
+
+ const icons=[...section.querySelectorAll('p .decal')]
+ const entrance=new IntersectionObserver(entries=>{
+  entries.forEach(({target,isIntersecting,boundingClientRect})=>{
+   if(!isIntersecting||reduced.matches||boundingClientRect.top<0)return
+   target.animate([
+    {transform:'translateY(-36px) rotate(-16deg) scale(.6)',opacity:0,easing:'ease-in'},
+    {transform:'translateY(0)',opacity:1,offset:.62,easing:'ease-out'},
+    {transform:'translateY(-6px) rotate(5deg)',offset:.8,easing:'ease-in'},
+    {transform:'translateY(0)'}
+   ],{duration:480,delay:icons.indexOf(target)*55,fill:'backwards'})
+  })
+ })
+ icons.forEach(icon=>entrance.observe(icon))
+}

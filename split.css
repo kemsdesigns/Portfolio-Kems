@@ -1,0 +1,101 @@
+/* A single pinned scene. Its duration follows the number of projects. */
+body:not(.inside) header{padding-inline:5vw}
+#landing{width:100%}
+#journey{
+ --side:min(26vw,414px);
+ --inset:5vw;
+ --start:calc(var(--inset) + var(--side) + 6vw);
+ --shelf:clamp(26px,7svh,100px);
+}
+.pinboard{position:sticky;top:var(--header);height:calc(100svh - var(--header));overflow:clip}
+#landing .pinboard section{margin:0;padding:0}
+#landing #hello{position:absolute;top:0;left:0;width:min(610px,89vw);margin:0;padding:0;transform-origin:0 0;pointer-events:none}
+#landing #hello>*{animation:none;transform-origin:0 0}
+#hello :is(a,button){pointer-events:auto}
+#hello h1{font-size:clamp(22px,6.5vw,44px);line-height:1.08;font-weight:500;letter-spacing:-.055em;white-space:nowrap;width:max-content;margin:0 0 10px}
+#hello .role{width:max-content;font-size:18px;letter-spacing:-.02em}
+#hello .introCopy{display:flow-root}
+#hello .elsewhere{margin-top:10px;gap:6px 20px}
+#hello .elsewhere a{position:relative}
+#hello .elsewhere span{display:inline-block}
+.decal{position:absolute;left:0;top:0;pointer-events:none;stroke:none;fill:black;height:auto;filter:drop-shadow(0 4px 5px #0003)}
+.decal.bloom{width:clamp(48px,6.25vw,94px)}
+.decal.pointer{width:clamp(54px,7vw,110px)}
+.decal.bolt{width:clamp(54px,6.8vw,102px)}
+@media(max-width:760px){.decal.bolt{width:38px}}
+.pinboard .works{position:absolute;top:var(--shelf);left:var(--start);right:var(--inset);bottom:var(--shelf);display:flex;flex-direction:column}
+.askLabel{font-size:17px;font-weight:500;line-height:24px;letter-spacing:-.023em}
+.ask{position:absolute;left:var(--inset);bottom:var(--shelf);width:var(--side);z-index:3}
+.askLabel{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.askLabel button{font:400 13px Aeonik;color:var(--mute)}
+.ask form{display:flex;align-items:center;gap:4px;padding:5px 5px 5px 18px;border:1px solid color-mix(in srgb,var(--ink) 17%,transparent);background:color-mix(in srgb,var(--ink) 6%,var(--paper));border-radius:32px;transition:border-color .2s}
+.ask input{background:none;min-width:0;flex:1;color:var(--ink);font:400 16px Aeonik;border:0;outline:none;padding:0}
+.ask input::placeholder{color:var(--mute)}
+.ask form:focus-within{border-color:#e06b99}
+.ask form button{width:40px;height:40px;border-radius:50%;background:linear-gradient(#fa609d,#cc1e63);color:white;box-shadow:inset 0 1px 3px #ffffff9e;display:grid;place-items:center}
+.ask form button:active{scale:.94}
+.messages{max-height:max(100px,min(34svh,calc(100svh - 500px)));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.messages div{font-size:15px;line-height:1.35;overflow-wrap:anywhere;margin:0 0 9px;width:fit-content;max-width:94%;border-radius:18px 18px 18px 4px;padding:10px 14px;background:color-mix(in srgb,var(--ink) 10%,var(--paper))}
+.messages .question{margin-left:auto;background:#a52357;color:white;border-radius:18px 18px 4px}
+.messages a{display:block;text-decoration:underline;text-underline-offset:3px;margin-top:5px;font-weight:500}
+#landing #after{margin:0;width:100%}
+@media(max-width:880px){
+ #journey{--side:30vw;--start:40vw}
+}
+@media(max-width:720px){
+ #journey{--shelf:clamp(12px,3svh,30px);--side:90vw;--start:5vw}
+ #hello h1{font-size:min(6.7vw,36px)}
+ #hello .role{font-size:clamp(11px,3.2vw,14px)}
+ #hello .introCopy p{font-size:16px;line-height:1.42;margin:14px 0}
+ #hello .elsewhere{margin:0}
+ .pinboard .works{top:calc(var(--shelf) + 79px);bottom:calc(var(--shelf) + 98px)}
+ .askLabel{margin-bottom:7px}
+ .ask:has(.messages:not(:empty)){padding:14px;background:var(--paper);border:1px solid var(--line);box-shadow:0 4px 25px #0004;border-radius:22px}
+ .messages{max-height:32svh}
+}
+@media(max-height:640px){
+ #journey{--shelf:14px}
+ .ask:has(.messages:not(:empty)){padding:9px;background:var(--paper);border-radius:18px}
+}
+@media(max-width:720px) and (max-height:580px) and (orientation:landscape), (max-height:475px){
+ #journey{--side:35vw;--start:44vw}
+ .pinboard .works{top:14px;bottom:var(--shelf)}
+ .ask form{padding:3px 3px 3px 9px}
+ .ask form button{width:31px;height:31px}
+ .ask input{font-size:14px}
+ .messages{max-height:32svh}
+}
+
+#hello .elsewhere a:focus-visible .socialLogo{outline:2px solid var(--pink);outline-offset:1px}
+
+#hello .introCopy p{text-wrap:pretty}
+#hello .introCopy p a{white-space:nowrap}
+#hello .elsewhere a{transform-origin:0 0}
+
+/* A cut-out print, with a fixed pin underneath the draggable layer. */
+#hello .portrait{width:110px;height:110px;margin-bottom:22px}
+#hello .snapshot{position:relative;display:block;width:100%;height:100%;margin:0;padding:0;overflow:visible;background:transparent;box-shadow:none;transition:none;user-select:none;-webkit-touch-callout:none;filter:drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 1px white) drop-shadow(0 -1px white) drop-shadow(0 4px 6px #0002)}
+#hello .snapshot:active{cursor:grabbing}
+#hello .portraitPrint{position:absolute;inset:0;display:block;overflow:hidden;clip-path:ellipse(50% 65% at 50% 35%);pointer-events:none}
+#hello .portraitPrint img{position:absolute;display:block;top:-23%;left:-13%;width:126%;height:auto;transform:none;transition:none;mask:url('assets/kemi-matte.png') 50% 36% / 97% 98% no-repeat}
+#hello .tether{position:absolute;left:50%;top:50%;width:0;height:64px;margin-top:-32px;transform-origin:0 50%;pointer-events:none;stroke:none}
+#hello .pullMark{position:absolute;top:33%;left:33%;width:34%;height:34%;transform:scale(0);pointer-events:none}
+#hello .portrait span{display:block;font:600 20px 'Dancing Script',cursive;left:100%;top:5%;color:var(--pink);opacity:1;pointer-events:none}
+#hello .portrait:is(.stretched,.docked) span{opacity:0}
+@media(max-width:884px){
+ .pinboard>.decal{width:clamp(38px,12vw,66px)}
+ #hello .portrait{width:84px;height:84px;margin-bottom:17px}
+ #hello .portrait span{font-size:min(4.3vw,19px)}
+}
+@media(prefers-reduced-motion:reduce){#hello .portrait span{display:none}}
+#hello .pullRays{position:absolute;top:2%;right:-8%;width:25%;height:auto;color:#ff76ab;transform-origin:bottom left;transform:scale(var(--tension,0));pointer-events:none}
+#landing #hello:has(.stretched){z-index:3}
+@media(max-width:884px){
+ .pinboard>.decal{transition:filter .22s}
+ .pinboard:has(.stretched)>.decal{filter:blur(3px) opacity(.4)}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ #hello :is(.introCopy,.elsewhere){transition:filter .22s}
+ #hello .stretched~:is(.introCopy,.elsewhere){filter:blur(4px) opacity(.6)}
+}

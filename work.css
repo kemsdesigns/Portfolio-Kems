@@ -1,0 +1,207 @@
+.rail{
+ height:100%;overflow:clip;container-type:size;
+ --accent:var(--rose);
+ /* Soften the edge of the next image before it scrolls into view. */
+ mask-image:linear-gradient(to bottom,black 97%,transparent);
+
+}
+[data-theme=dark] .rail{--accent:var(--pink)}
+.projectStrip{position:relative;will-change:transform}
+.projectSlide{padding-bottom:clamp(32px,6.5cqh,68px)}
+.projectSlide:last-child{padding-bottom:0}
+.projectSlide a{display:block;width:100%;color:var(--ink)}
+/* A consistent stage sets the size of the work list before any images load. */
+.projectArt{
+ position:relative;isolation:isolate;display:grid;place-items:center;
+ width:100%;aspect-ratio:1.6;overflow:hidden;border-radius:2.7cqw;
+ background:radial-gradient(ellipse at 75% 0,#fffB,transparent 63%),
+  linear-gradient(125deg,var(--tone0),var(--tone1) 54%,var(--tone2))
+}
+.projectArt::before{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(#fff4 1px,transparent 1px),linear-gradient(90deg,#fff4 1px,transparent 1px);
+ background-size:4.25cqw 4.25cqw;mask-image:linear-gradient(135deg,#000,transparent 45%,#000)
+}
+.coverScreen,.coverIcon{
+ position:absolute;pointer-events:none;
+ transition:transform .36s var(--ease)
+}
+.coverScreen.front{
+ z-index:1;left:5.5%;width:91%;height:91%;top:4.5%;display:flex;align-items:center;
+ filter:drop-shadow(0 1.4cqw 1.65cqw #16213f38)
+}
+.front img{display:block;width:100%;height:auto;max-height:100%;object-fit:contain;border-radius:1.3cqw}
+.handset{
+ z-index:2;left:3.6%;bottom:4%;height:74%;aspect-ratio:.484;
+ padding:.49cqw;border-radius:16% / 8%;
+ background:linear-gradient(125deg,#fafafa,#50555b 8%,#191a1c 24%,#a3a6ac 45%,#121212 70%,#85878b);
+ box-shadow:0 0 0 .12cqw #262731,0 1.6cqw 2.4cqw #14204d45
+}
+.handset::before,.handset::after{content:"";position:absolute;background:#45464b;border-radius:.1cqw}
+.handset::before{height:7%;width:.24cqw;left:-.29cqw;top:26%;box-shadow:0 3.75cqw #45464b}
+.handset::after{height:12%;width:.24cqw;right:-.29cqw;top:31%}
+.glass{
+ position:relative;overflow:hidden;height:100%;border-radius:15% / 7.4%;
+ border:.48cqw solid #09090b;background:#fff;display:flex;align-items:center
+}
+.glass img{display:block;width:100%;height:90%;object-fit:contain;object-position:top center}
+.glass::before,.glass::after{
+ content:"";position:absolute;left:50%;transform:translateX(-50%);border-radius:2cqw;background:#0b0b0c
+}
+.glass::before{top:1.2%;height:3.6%;width:29%;z-index:1}
+.glass::after{bottom:1.3%;height:.7%;width:34%}
+.desktop .glass{background:#f5f7fa}
+:is(.desktop,.proof,.arcade) .glass img{object-fit:cover;object-position:center top}
+[data-cover="rally"] .glass{background:#edf2fd}
+[data-cover="rally"] .glass img{height:92%;object-fit:contain}
+.desktop .handset{height:78%;left:2.8%}
+.desktop .coverIcon.start{top:2.2%}
+.arcade .glass{background:#090c13}
+.arcade .glass::after{background:#fefefe}
+.coverIcon{z-index:3;width:8.6%;aspect-ratio:1}
+.coverIcon .decal{width:100%;height:100%}
+.coverIcon.start{left:2.7%;top:3%;rotate:-14deg}
+.coverIcon.end{right:2%;bottom:2.5%;rotate:12deg}
+/* Use the actual artwork for posters, the wayfinding map and plugin windows. */
+:is(.wayfinding,.plugin,.prints) .handset{
+ aspect-ratio:auto;width:30%;height:auto;padding:0;background:none;
+ box-shadow:none;filter:drop-shadow(0 1cqw 1.2cqw #17134244)
+}
+:is(.wayfinding,.plugin,.prints) .glass{border:0;border-radius:1.2cqw;background:none}
+:is(.wayfinding,.plugin,.prints) :is(.handset,.glass)::before,
+:is(.wayfinding,.plugin,.prints) :is(.handset,.glass)::after{display:none}
+:is(.wayfinding,.plugin,.prints) .glass img{height:auto}
+.wayfinding .handset{width:37%}
+.plugin .handset{left:13%;width:26%}
+.plugin .front{width:62%;left:27%}
+.prints .handset{left:16%;width:35%;transform:rotate(-6deg)}
+.prints .front{width:45%;left:43%;display:block}
+.prints .front img{height:100%}
+.prints .start{left:14%}
+.prints .end{right:14%}
+/* Each capture contains one complete display, including the status bar. */
+.devices{display:flex;justify-content:center;gap:1.5%;--spread:6%;--tilt:4deg}
+.devices .device{
+ position:relative;flex:none;height:min(83%,59cqw);aspect-ratio:.471;
+ padding:.42cqw;overflow:hidden;border-radius:17% / 8.16%;
+ background:linear-gradient(140deg,#fffbec,#534741 8%,#171410 25%,#e3cfa9 55%,#342718 84%,#baa897);
+ box-shadow:0 0 0 .13cqw #24190e,0 1.4cqw 2.8cqw #873d043d,0 .25cqw .4cqw #65280d38
+}
+.devices .device:nth-child(2){height:min(93%,70cqw);z-index:1}
+.devices .device img{
+ display:block;width:100%;height:100%;object-fit:cover;object-position:center;
+ border:.48cqw solid #0a0909;border-radius:16% / 7.6%
+}
+.devices .start{left:4.5%;top:3%}
+.devices .end{right:4.5%;bottom:3%}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .projectSlide a:is(:hover,:focus-visible) .front{
+  transform:translate(1.5cqw,-1.6%) scale(.986);
+  transition:transform .44s var(--ease)
+ }
+ .projectSlide a:is(:hover,:focus-visible) .handset{
+  transform:translate(-1.65cqw,-3%);
+  transition:transform .54s cubic-bezier(.2,.85,.25,1.12)
+ }
+ .projectSlide a:is(:hover,:focus-visible) .prints .handset{transform:translate(-4cqw,2%) rotate(-13deg)}
+ .projectSlide a:is(:hover,:focus-visible) .device:first-child{transform:translateX(calc(-1 * var(--spread))) rotate(calc(-1 * var(--tilt)))}
+ .projectSlide a:is(:hover,:focus-visible) .device:nth-child(2){transform:translateY(-1.5%)}
+ .projectSlide a:is(:hover,:focus-visible) .device:nth-child(3){transform:translateX(var(--spread)) rotate(var(--tilt))}
+ /* Separate the spring on entry from the smaller pointer-follow movement. */
+ .coverIcon{translate:var(--drift,0% 0%);transition:transform .36s var(--ease),translate .22s ease-out}
+ .projectSlide a:is(:hover,:focus-visible) .coverIcon{
+  transition:transform .57s cubic-bezier(.2,1.55,.38,1) .055s,translate .22s ease-out
+ }
+ .projectSlide a:is(:hover,:focus-visible) .coverIcon.start{
+  transform:translate(-12%,7%) rotate(-15deg) scale(1.08)
+ }
+ .projectSlide a:is(:hover,:focus-visible) .coverIcon.end{
+  transform:translate(10%,-8%) rotate(16deg) scale(1.08);
+  transition-delay:.095s,0s
+ }
+}
+#landing .projectSlide h2{
+ display:inline-flex;align-items:center;gap:.24em;flex:none;max-width:100%;
+ font-size:clamp(23px,4.25cqw,42px);font-weight:500;line-height:1.14;letter-spacing:-.041em;
+ margin:clamp(15px,2.6cqh,24px) 0 0;color:inherit;transition:color .18s
+}
+#landing .projectSlide p{
+ flex:none;color:var(--mute);font-size:clamp(16px,2.1cqw,19px);line-height:1.48;
+ letter-spacing:-.014em;margin:10px 0 0;max-width:68ch;text-wrap:pretty
+}
+.projectSlide h2>svg{width:.85em;height:.85em;stroke-width:1.65;transition:transform .3s var(--ease)}
+.projectSlide a:focus-visible{outline:none}
+.projectSlide a:focus-visible h2{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.2em}
+@font-face{
+ font-family:'Dancing Script';src:url('assets/fonts/DancingScript.ttf') format('truetype');
+ font-style:normal;font-weight:400 700;font-display:swap
+}
+/* Keep the script in one run so the letters connect. Both faces reserve
+   the same title area, keeping the arrow and description still. */
+.wordmark{display:grid;min-width:0}
+.wordmark>span{grid-area:1/1;align-self:center;transition:opacity .1s,transform .2s var(--ease)}
+#landing .wordmark>span:first-child{transition-delay:.1s,0s}
+#landing .wordmark .signature{
+ font:650 1.09em/1.1 'Dancing Script',cursive;letter-spacing:normal;
+ opacity:0;transform:translateY(.15em)
+}
+#landing .projectSlide a:is(:hover,:focus-visible) h2{color:var(--accent)}
+#landing .projectSlide a:is(:hover,:focus-visible) .wordmark>span:first-child{opacity:0;transform:translateY(-.13em);transition-delay:0s}
+#landing .projectSlide a:is(:hover,:focus-visible) .signature{opacity:1;transform:none;transition-delay:.1s,0s}
+.projectSlide h2>svg{flex:none}
+.projectSlide a:is(:hover,:focus-visible) h2>svg{transform:translate(10%,-10%);color:var(--accent)}
+@media(max-height:540px){
+ #landing .projectSlide h2{font-size:21px;margin-top:9px}
+ #landing .projectSlide p{font-size:14px;margin-top:4px}
+ .projectSlide{padding-bottom:16px}
+}
+@media(max-width:720px) and (min-height:581px), (max-width:720px) and (min-height:476px) and (orientation:portrait){
+ .projectStrip{--lead:clamp(0px,calc((100cqh - 78cqw - 270px)*.23),30px);padding-top:var(--lead)}
+ .projectSlide{padding-bottom:clamp(24px,6cqh,48px)}
+}
+/* Make the phone the foreground subject on narrow displays. The desktop
+   continues past the edge of the cover so its details stay large. */
+@container (max-width: 520px) and (min-height: 310px){
+ .projectArt{aspect-ratio:auto;height:clamp(65cqw,56cqh,84cqw);border-radius:4.5cqw}
+ .projectArt::before{background-size:7cqw 7cqw}
+ :is(.desktop,.proof,.arcade) .handset{height:86%;bottom:5%;left:4.5%;padding:.65cqw}
+ :is(.desktop,.proof,.arcade) .glass{border-width:.7cqw}
+ .desktop .front{width:111%;left:17%;top:5%;height:86%}
+ [data-cover="experience-os"] .front{left:21%}
+ [data-cover="restaurant-os"] .front{left:2%;width:114%}
+ .desktop .front img{width:100%;height:100%;object-fit:cover;object-position:left center;border-radius:2cqw}
+ .desktop .coverIcon.start{left:1%;top:1.2%}
+ .coverIcon{width:12.5%}
+ .projectArt.proof .handset{right:4%}
+ .proof .front{width:112%;left:4%}
+ .arcade .front{width:109%;left:11%}
+ .devices{--spread:2%;--tilt:2.5deg}
+ .devices .start{left:1%;top:1%}
+ .devices .end{right:1%;bottom:1%}
+ .prints .start{left:5%}
+ .prints .end{right:5%}
+ .prints .front{left:38%;width:55%}
+ .prints .handset{left:8%;width:43%;bottom:9%}
+ .plugin .front{left:37%;width:60%}
+ .plugin .handset{left:4%;width:36%;bottom:8%}
+ .wayfinding .handset{width:49%;bottom:6%}
+ .wayfinding .front{left:5%;width:110%;top:-2%}
+}
+@media(max-width:720px) and (min-height:750px){
+ .rail{mask-image:linear-gradient(to bottom,black 95%,transparent)}
+}
+@media(prefers-reduced-motion:reduce){
+ .wordmark>span,.projectSlide h2>svg{transition:none}
+}
+
+.rail.atEnd{mask-image:none}
+.projectArt.proof .handset{left:auto;right:5%}
+.plugin .front{left:35%;width:60%}
+.plugin .handset{left:6%;width:28%}
+/* At the end of the track, keep the previous caption above the visible area. */
+.projectSlide:last-child{
+ display:flex;flex-direction:column;justify-content:flex-end;min-height:100cqh
+}
+.projectSlide:last-child .projectArt{
+ max-height:max(49cqw,calc(100cqh - var(--caption,0px)))
+}

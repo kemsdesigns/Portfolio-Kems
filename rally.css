@@ -1,0 +1,47 @@
+/* Rally product tour */
+.rallyGallery{margin:clamp(28px,4vw,58px) auto 0}
+.rallyStage{
+ position:relative;isolation:isolate;border-radius:clamp(12px,1.7vw,23px);
+ background:radial-gradient(ellipse at 75% 0,#eeedff,transparent 63%),linear-gradient(125deg,#a0bfff,#c7e5ff 54%,#a4aaff)
+}
+.rallyStage:before{
+ content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+ background:linear-gradient(#fff4 1px,transparent 1px),linear-gradient(90deg,#fff4 1px,transparent 1px);
+ background-size:36px 36px;mask-image:linear-gradient(135deg,#000,transparent 45%,#000)
+}
+.rallyStage{width:100%;aspect-ratio:1.85;display:grid;place-items:center;overflow:hidden}
+.rallyScreen{
+ position:absolute;width:70%;display:block;box-shadow:0 18px 46px -12px #14297455,0 3px 9px #15276618;
+ border-radius:clamp(5px,1vw,14px);overflow:hidden;opacity:0;transform:translateY(5%) scale(.91);
+ transition:transform .55s cubic-bezier(.2,.72,.23,1),opacity .35s
+}
+.rallyScreen img{display:block;width:100%;height:auto}
+.rallyScreen[data-position=current]{z-index:2;opacity:1;transform:none}
+button.rallyScreen[data-position=current]{cursor:zoom-in}
+.feature [data-position=left]{opacity:1;transform:translate(-34%,4%) rotate(-7deg) scale(.85)}
+.feature [data-position=right]{opacity:1;transform:translate(34%,4%) rotate(7deg) scale(.85)}
+.rallyStage.pair{aspect-ratio:1.66;background:linear-gradient(130deg,#d8deff,#eef6ff 55%,#c4deff)}
+.pair .rallyScreen{width:94%}
+.screenOptions{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:18px auto 0}
+.screenOptions button{font-size:15px;color:var(--mute);border-radius:24px;padding:9px 16px;transition:background .2s,color .2s}
+.screenOptions button:hover{background:var(--line);color:var(--ink)}
+.screenOptions button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.rallyGallery .feature .rallyScreen{width:80%}
+@media(max-width:680px){
+ .rallyGallery{width:96vw;margin-left:-3vw}
+ .rallyStage{aspect-ratio:1.65}
+ .rallyScreen{width:78%}
+ .pair .rallyScreen{width:93%}
+ .screenOptions{margin-top:12px;gap:2px;max-width:310px}
+ .screenOptions button{font-size:14px;padding:9px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .rallyScreen{transition:none}
+}
+/* Inside the story, give the active screen the entire tour area. */
+.rallyGallery .rallyStage.feature{aspect-ratio:auto;background:none}
+.rallyGallery .feature .rallyScreen{
+ grid-area:1/1;position:relative;width:100%;transform:none;box-shadow:none;
+ opacity:0;visibility:hidden
+}
+.rallyGallery .feature [data-position=current]{opacity:1;visibility:visible}

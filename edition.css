@@ -1,0 +1,110 @@
+.brand{gap:8px;letter-spacing:-.065em}
+.brand:hover img{transform:rotate(-10deg) scale(1.08)}
+#page{margin-top:clamp(24px,5vh,68px)}
+#page article{animation:enter .45s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+@keyframes develop{from{opacity:.3;transform:scale(.95)}}
+.roll,.portfolio,.spread{display:grid;grid-template-columns:42% 54%;gap:4%;align-items:center}
+.roll{grid-template-columns:41% 55%;padding:1vh 0 5vh}
+#page .roll h1{font-size:clamp(44px,6.8vw,88px);letter-spacing:-.065em}
+.roll em,.playgroundPage em:last-child{color:#e84c87}
+.filters{margin:6% 0 12%;gap:7px}
+.filters button{padding:7px 18px}
+.filters button:hover,.arrows button:hover{background:var(--pink);color:#201c1e}
+.caption,.arrows,.display span,.labTitle{display:flex;align-items:center;justify-content:space-between}
+.caption{border-top:1px solid var(--line);padding-top:5%;gap:12px}
+#page .caption h2{font-size:clamp(24px,2.4vw,34px);margin-top:5px}
+#page .caption small,.directory a>small,#strip span{font:12px/1.35 ui-monospace,monospace}
+.arrows{gap:8px}
+.arrows button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+.arrows button:first-child svg{transform:rotate(180deg)}
+#reelView{position:relative;display:grid;place-items:center;height:min(53vw,59vh,590px);isolation:isolate}
+#reelView video,#reelView .full,.peek{border-radius:16px;box-shadow:0 22px 44px -12px #321d293b,0 2px 9px #36202b12;overflow:hidden;background:var(--tint)}
+#reelView video{height:min(53vw,59vh,590px);aspect-ratio:2/3;object-fit:cover}
+#reelView video,#reelView .full{animation:develop .36s ease-out}
+#reelView .full img{max-height:52vh;object-fit:contain}
+.peek{position:absolute;z-index:-1;left:5%;height:78%;width:43%;transform:rotate(-10deg);transition:transform .3s}
+.peek+.peek{left:auto;right:5%;transform:rotate(10deg)}
+.peek:hover{transform:translateX(-6%) rotate(-13deg)}
+.peek+.peek:hover{transform:translateX(6%) rotate(13deg)}
+.peek img{width:100%;height:100%;object-fit:cover;display:block}
+.wide .peek{display:none}
+#strip{display:flex;position:relative;background:#211e21;gap:6px;border-radius:10px;padding:18px 10px;overflow-x:auto;scrollbar-width:thin}
+#strip button{position:relative;flex:1 0 66px;max-width:130px;aspect-ratio:1.25;overflow:hidden;border-radius:4px}
+#strip img{width:100%;height:100%;object-fit:cover;display:block;opacity:.72}
+#strip button:is(:hover,[aria-pressed=true]) img{opacity:1}
+#strip [aria-pressed=true]{outline:3px solid var(--pink)}
+#strip span{position:absolute;bottom:2px;left:2px;color:white;background:#181518cc;padding:0 3px;border-radius:2px}
+#strip::before,#strip::after{content:'';position:absolute;left:10px;top:5px;height:5px;width:max(calc(100% - 20px),calc(var(--count)*72px - 6px));background:repeating-linear-gradient(90deg,#fff9 0 7px,transparent 7px 15px)}
+#strip::after{top:auto;bottom:5px}
+#page .portfolio h1{font-size:min(6.2vw,79px);margin-bottom:32px}
+.directory a{display:grid;align-items:center;grid-template-columns:10% 1fr 28px;border-top:1px solid var(--line);padding:14px 0;transition:padding .24s}
+.directory span{font-size:clamp(19px,2vw,29px);letter-spacing:-.045em;line-height:1.2}
+.directory span small{margin-top:4px}
+.directory a.current{padding-left:12px;border-color:#ff75ab}
+.directory a.current>small{color:#dc3f7b}
+.directory a.current svg{background:var(--pink);color:#201c1e;border-radius:50%;width:32px;height:32px;padding:7px}
+.monitor img{display:block;width:100%;border-radius:12px;box-shadow:0 14px 50px #30203318}
+.display span{justify-content:center;gap:10px;margin-top:36px;font-weight:500}
+.spread{grid-template-columns:43% 53%;min-height:65vh}
+.spread .full{background:#dae8fc;padding:12% 6%;border-radius:14px;overflow:hidden}
+.spread[data-project=proofpage] .full{background:#cfe8dc}
+.spread[data-project=klone] .full{background:#e6dbff}
+.spread[data-project=copylint] .full{background:#ffe1c6}
+.spread[data-project=design-engineering-lab] .full{background:#fbe2ec}
+.spread .full img{border-radius:6px;max-height:53vh;transform:rotate(-3deg);box-shadow:0 18px 32px #21132825;transition:transform .4s}
+.spread .full:hover img{transform:rotate(0) scale(1.05)}
+#page .spread h1{font-size:clamp(42px,5.2vw,70px);overflow-wrap:normal}
+#page .spread .lead p{font-size:clamp(18px,1.55vw,22px)}
+.spread .lead{margin-bottom:28px}
+.facts{margin-bottom:0;gap:14px 24px}
+.reading{max-width:none;display:grid;grid-template-columns:35% 60%;column-gap:5%;border-top:1px solid var(--line);padding-top:34px}
+#page .reading p{margin:0 0 1em}
+.print{position:relative;transform:rotate(4deg);width:90%;padding:12px 12px 46px;background:white;box-shadow:0 6px 36px #2e1b2421}
+.print img:first-child{display:block;aspect-ratio:4/5;border-radius:0}
+.cvTop,.reach{position:relative}
+#page .cvTop h1{font-size:clamp(36px,5.5vw,76px)}
+.reach{max-width:none;margin:5vh auto;padding-right:38%}
+#page .reach h1{font-size:min(10vw,140px)}
+.labTitle{justify-content:flex-start;gap:5%;margin-bottom:4%}
+.labTitle .lead{margin:0}
+.playgroundPage .project-grid{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){
+.filters button{padding:6px 12px}
+#page .caption small{font-size:11px}
+.arrows button{width:35px;height:35px}
+}
+@media(max-width:760px){
+.roll,.spread,.portfolio,.reading{display:flex;flex-direction:column;align-items:stretch;gap:22px}
+.rollIntro{display:contents}
+#page .roll h1,#page .portfolio h1{font-size:13vw}
+.filters{margin:0;justify-content:center}
+.roll h1{text-align:center}
+.caption{order:2;padding-top:14px}
+#reelView,#reelView video{height:min(95vw,46vh)}
+#reelView .full img{max-height:min(94vw,44vh)}
+.roll{padding:0 0 20px}
+#strip{margin:0 -5vw;border-radius:0}
+.display{order:-1;width:60%;align-self:center}
+.display span{display:none}
+.directory a.current{border-color:var(--line);padding-left:0}
+#page .portfolio h1{margin-bottom:20px}
+.print{width:69%;margin:0 auto 34px;order:-1;padding:8px 8px 28px}
+.bio .lead{margin:0}
+.reach{padding:0;margin:0}
+#page .reach h1{font-size:16vw}
+.socials{gap:16px;font-size:14px}
+.playgroundPage .project-grid{grid-template-columns:1fr}
+.labTitle{margin-bottom:36px}
+.reading h2{margin:0}
+footer{margin-top:46px}
+}
+@media(prefers-reduced-motion:reduce){#page article,#reelView video,#reelView .full{animation:none}}
+
+#page h1{letter-spacing:-.058em}
+#page h1 em{letter-spacing:-.06em}
+#reelView{touch-action:pan-y pinch-zoom}
+@media(max-width:760px){
+ .reading h2{margin-top:12px}
+}
+
