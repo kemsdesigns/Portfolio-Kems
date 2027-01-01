@@ -63,10 +63,34 @@ export function setupGallery(section,reduced){
  // Use the browser's range requests. Loading whole movies into blobs used to
  // hold up every poster behind clips that had already left the screen.
  const visible=new Set()
- let stopImages
+ let stopImages,queued
+ const conserve=navigator.connection?.saveData
+ function attach(movie){
+  if(!movie.hasAttribute('src'))movie.src='assets/grid/'+movie.dataset.file.split('/').pop()
+ }
+ // Let the visible movies start first, then prepare at most one upcoming
+ // preview. Never compete with the viewer or keep downloading a skipped clip.
+ function warm(movie){
+  if(conserve||document.hidden||viewer.open||!movie?.isConnected||visible.has(movie))return
+  if(reduced.matches&&movie.dataset.played)return
+  if(queued&&queued!==movie&&!visible.has(queued))release(queued)
+  queued=movie
+  movie.preload='auto'
+  attach(movie)
+ }
+ function prepareNext(){
+  if(!visible.size||[...visible].some(v=>v.readyState<3&&!v.ended))return
+  const last=[...grid.querySelectorAll('video')].filter(v=>visible.has(v)).at(-1)
+  warm(last?.closest('.piece').nextElementSibling?.querySelector('video'))
+ }
+ const approach=new IntersectionObserver(([entry])=>{
+  if(entry.isIntersecting&&!visible.size)warm(entry.target)
+ },{rootMargin:'0px 0px 1350px'})
  function release(movie){
+  if(queued===movie)queued=null
   if(!movie?.hasAttribute('src'))return
   movie.pause()
+  movie.preload='none'
   movie.removeAttribute('src')
   movie.load()
   movie.classList.remove('started')
@@ -74,6 +98,7 @@ export function setupGallery(section,reduced){
  function sync(movie){
   if(!visible.has(movie)||!movie.isConnected||viewer.open||document.hidden){
    movie.pause()
+   if(movie===queued&&!viewer.open&&!document.hidden)return
    // Pausing by itself can leave a large download running. Only retain
    // nearby clips that have already buffered to the end.
    const loaded=movie.buffered
@@ -83,13 +108,13 @@ export function setupGallery(section,reduced){
   // Reduced motion gets one pass per clip with no continuous loop.
   movie.loop=!reduced.matches
   if(reduced.matches&&movie.dataset.played)return
-  if(!movie.hasAttribute('src')){
-   movie.src='assets/grid/'+movie.dataset.file.split('/').pop()
-  }
+  if(queued===movie)queued=null
+  attach(movie)
   // Keep the still visible if autoplay is blocked. The viewer has controls.
   movie.play().catch(()=>{})
  }
  function refresh(){
+  if(viewer.open||document.hidden)release(queued)
   visible.forEach(sync)
  }
  const previews=new IntersectionObserver(entries=>{
@@ -105,7 +130,7 @@ export function setupGallery(section,reduced){
   for(const {target,isIntersecting} of entries){
    if(!isIntersecting)release(target)
   }
- },{rootMargin:'800px 0px'})
+ },{rootMargin:'800px 0px 1350px'})
  reduced.addEventListener('change',refresh)
  document.addEventListener('visibilitychange',refresh)
  window.addEventListener('pageshow',refresh)
@@ -118,6 +143,7 @@ export function setupGallery(section,reduced){
  function render(reset=false){
   previews.disconnect()
   nearby.disconnect()
+  approach.disconnect()
   stopImages?.()
   grid.querySelectorAll('video').forEach(release)
   visible.clear()
@@ -139,7 +165,10 @@ export function setupGallery(section,reduced){
     const movie=document.createElement('video')
     movie.muted=movie.defaultMuted=movie.loop=movie.playsInline=true
     movie.preload='none'
-    movie.onplaying=()=>movie.classList.add('started')
+    movie.onplaying=()=>{
+     movie.classList.add('started')
+     if(visible.has(movie))prepareNext()
+    }
     movie.onended=()=>{movie.dataset.played='yes'}
     movie.onerror=()=>{
      movie.classList.remove('started')
@@ -153,6 +182,7 @@ export function setupGallery(section,reduced){
     button.querySelector('.pieceImage').append(movie)
     previews.observe(movie)
     nearby.observe(movie)
+    if(n===0)approach.observe(movie)
    }
    button.onclick=()=>open(filtered,n,0)
    grid.append(button)

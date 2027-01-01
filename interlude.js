@@ -1,7 +1,7 @@
 import {divider} from './divider.js?v=loops1'
 import {drops} from './drop-art.js'
 import {inlineStickers} from './stickers.js?v=explore1'
-import {gallery} from './gallery.js?v=phone2'
+import {gallery} from './gallery.js?v=phone3'
 
 const copy='I’m particularly good at seeing how the different parts of a product fit together.* I bring the thinking of a product designer,* the curiosity of someone who loves experimenting,* and the technical ability to build what I imagine.*'
 
