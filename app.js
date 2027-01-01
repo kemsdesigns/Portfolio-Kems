@@ -49,7 +49,7 @@ landing.innerHTML=`
   <span aria-hidden="true">Pull me ↙</span>
  </div>
  <h1>Esther Omosehin Oluwakemi</h1>
- <div class="role">Product Designer &amp; Aspiring Design Engineer</div>
+ <div class="role">Product Designer &amp; Design Engineer</div>
  <div class="introCopy">
  <p>I’m a product designer at ${companyLink('Gopaddi',true)}, where I work across travel, hospitality and events. My fintech work includes mobile wallets and payment flows for ${companyLink('Payv3rse',true)} and KashBook.</p>
  <p>I love typography and making tiny games. I put the two together in <a href="#/work/design-engineering-lab">Type Rift</a>, a game I built where every key you press adds a beat.</p>
@@ -120,7 +120,7 @@ function route(initial=false){
  disposeChapters()
  landing.hidden=inside;page.hidden=!inside;page.replaceChildren()
  document.body.classList.toggle('inside',inside)
- document.title=inside?titles[id]+' · Kems Designs':'Esther Omosehin Oluwakemi · Product Designer & Aspiring Design Engineer'
+ document.title=inside?titles[id]+' · Kems Designs':'Esther Omosehin Oluwakemi · Product Designer & Design Engineer'
  if(inside){
   document.documentElement.style.setProperty('--progress',0)
   active(id);render(page,id,slug,icon);window.scrollTo(0,0)

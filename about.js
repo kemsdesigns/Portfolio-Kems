@@ -44,7 +44,7 @@ export function about(icon){
  return `<div class="bio">
   <div>
    <div class="lead"><h1>Hi, I’m <em>Esther.</em></h1></div>
-   <p>I’m Esther Omosehin Oluwakemi, a product designer at ${companyLink('Gopaddi')} and an aspiring design engineer.</p>
+   <p>I’m Esther Omosehin Oluwakemi, a product designer at ${companyLink('Gopaddi')} and a design engineer.</p>
    <p>I design for travel, hospitality and events. My work ranges from helping a hotel receptionist assign a room to giving an event organiser a way to <a href="#/work/experience-os" class="under">check tickets at the door</a>.</p>
    <p>In fintech, I’ve designed mobile wallets and payments for ${companyLink('Payv3rse')} and KashBook. For cross-border transfers, I worked out how to show senders what changed when a rate expired before they confirmed a payment.</p>
    <p>I studied Computer Science at Babcock University. I still like building things I can play with. In <a href="#/work/design-engineering-lab" class="under">Crane Flight</a>, I kept adjusting how slowly the paper crane fell until it felt light.</p>

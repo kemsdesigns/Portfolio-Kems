@@ -31,7 +31,7 @@ function answer(question,projects){
  if(/payment|wallet|payverse|fintech/.test(text))return ['I’ve designed wallets and payments for Payv3rse and KashBook. At Payv3rse I also worked on cards and cross-border transfers.','#/work/payv3rse','View Payv3rse']
  if(/event|ticket/.test(text))return [stories['experience-os'].summary,'#/work/experience-os','View ExperienceOS']
  if(/experience|projects?|design|work|role|career|do you do/.test(text))return ['I’m a product designer at Gopaddi. I’ve designed wallets and payments for Payv3rse and KashBook, and I make graphics for NexaScale from time to time. Ask me about any of the projects on this page.','#/about','My experience']
- if(/who|name|esther|kemi|yourself|about you|^hi\b|^hey\b|hello/.test(text))return ['Hi, I’m Esther Omosehin Oluwakemi, a product designer and aspiring design engineer. What would you like to know about my work?']
+ if(/who|name|esther|kemi|yourself|about you|^hi\b|^hey\b|hello/.test(text))return ['Hi, I’m Esther Omosehin Oluwakemi, a product designer and design engineer. What would you like to know about my work?']
  return ['I can answer questions about my projects, experience and background. For anything else, you can reach me directly.','#/contact','Send me a note']
 }
 export function setupChat(chat,projects){
