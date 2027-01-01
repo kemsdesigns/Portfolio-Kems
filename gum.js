@@ -5,14 +5,13 @@
  const screen=document.createElement('button')
  screen.type='button'
  screen.id='gumIntro'
- screen.setAttribute('aria-label','Skip loading animation')
- screen.innerHTML='<span class="gumReadout" aria-hidden="true"><em>Loading</em><strong><span>0</span><small>%</small></strong></span><span class="gumSkip"></span>'
+ screen.setAttribute('aria-label','Skip intro')
+ screen.innerHTML='<span class="gumReadout" aria-hidden="true"><strong><span>0</span><small>%</small></strong></span><span class="gumSkip"></span>'
  const number=screen.querySelector('strong span')
  const hint=screen.querySelector('.gumSkip')
  hint.textContent=matchMedia('(hover:hover)').matches?'Click to skip':'Tap to skip'
  const events=new AbortController()
  const options={signal:events.signal}
- const duration=2500
  // Position the hits around the type. On phones the long axis runs vertically.
  const hits=[
   [23,30,26],[82,67,29],[57,3,21],[4,76,38],[85,13,33],[31,89,22],
@@ -21,21 +20,46 @@
   [68,58,12],[20,92,17],[64,20,9],[89,43,10],[36,70,9],[50,21,6]
  ]
  const portrait=innerHeight>innerWidth
- const pieces=hits.map(([x,y,size],i)=>{
-  const piece=new Image()
-  piece.src='assets/gum/'+(1+(5*i+2)%6)+'.webp'
+ document.body.prepend(screen)
+ let frame,ending=false,complete=0,shown=0,hit=0,nextHit=0,previous=0
+ const pieces=[]
+ const shapes=[]
+ const timeout=setTimeout(remove,8000)
+
+ // The counter follows the homepage, independently of the gallery and videos.
+ // Fire the first splash as soon as a texture is decoded, even on a cold visit.
+ const tasks=[
+  new Promise(resolve=>window.addEventListener('portfolio-ready',resolve,options)),
+  document.fonts.load('500 24px Aeonik'),
+  document.fonts.load('400 16px Aeonik'),
+  ...['blossom.svg','assets/kemi-matte.png','assets/kemi.jpeg'].map(src=>{
+   const image=new Image()
+   image.src=src
+   return image.decode()
+  })
+ ]
+ function settled(){complete++}
+ tasks.forEach(task=>task.then(settled,settled))
+ for(let i=1;i<=6;i++){
+  const img=new Image()
+  img.src='assets/gum/'+i+'.webp'
+  img.decode().then(()=>shapes.push(img),()=>{})
+ }
+ function splat(now){
+  const i=hit%hits.length
+  let [x,y,size]=hits[i]
+  if(portrait)[x,y]=[y,x]
+  const piece=shapes[hit%shapes.length].cloneNode()
   piece.alt=''
   piece.className='gumPiece'
-  if(portrait)[x,y]=[y,x]
-  const delay=Math.round((duration-350)*(1-(1-i/hits.length)**1.32))
-  piece.style.cssText='left:'+x+'%;top:'+y+'%;rotate:'+(i*137%360)+'deg;--size:'+size+';--delay:'+delay+'ms;--dx:'+(i%2?36:-34)+'%;--dy:-65%'
-  screen.insertBefore(piece,screen.firstChild)
-  return piece
- })
- document.body.prepend(screen)
- let frame,ending=false,ready=false
- const start=performance.now()
- const timeout=setTimeout(remove,5500)
+  piece.style.cssText='left:'+x+'%;top:'+y+'%;rotate:'+(hit*137%360)+'deg;--size:'+size+';--dx:'+(i%2?36:-34)+'%;--dy:-65%'
+  pieces[i]?.remove()
+  screen.insertBefore(piece,screen.querySelector('.gumReadout'))
+  pieces[i]=piece
+  hit++
+  // Continue hitting the glass while a slow resource is still pending.
+  nextHit=now+(complete===tasks.length?46:88)+(hit%3)*6
+ }
  function remove(){
   clearTimeout(timeout)
   cancelAnimationFrame(frame)
@@ -49,11 +73,17 @@
   screen.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}).onfinish=remove
  }
  function tick(now){
-  const elapsed=now-start
-  // Wait for the app and portrait to be usable on slower connections.
-  const progress=Math.floor(Math.min(100,elapsed/duration*100))
-  number.textContent=ready?progress:Math.min(96,progress)
-  if(progress<100||!ready){frame=requestAnimationFrame(tick);return}
+  const ready=complete===tasks.length
+  if(shapes.length&&now>=nextHit&&(!ready||hit<hits.length))splat(now)
+  const delta=previous?Math.min(now-previous,80):0
+  previous=now
+  const target=100*complete/tasks.length
+  shown=Math.min(target,shown+delta*.085)
+  number.textContent=Math.floor(shown)
+  if(!ready||shown<100){
+   frame=requestAnimationFrame(tick)
+   return
+  }
   ending=true
   pieces.forEach((piece,i)=>{
    piece.animate([{scale:'1'},{scale:'1.08 .95',offset:.26},{scale:'.08 .7',translate:'-50% 80%',opacity:0}],
@@ -76,10 +106,5 @@
  window.addEventListener('pagehide',remove,options)
  screen.addEventListener('wheel',skip,{passive:true,...options})
  reduced.addEventListener('change',remove,options)
- window.addEventListener('portfolio-ready',async()=>{
-  const photo=document.querySelector('#hello .portraitPrint img')
-  if(photo)await photo.decode().catch(()=>{})
-  ready=true
- },options)
  frame=requestAnimationFrame(tick)
 })()
