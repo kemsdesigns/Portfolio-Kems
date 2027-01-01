@@ -299,6 +299,10 @@ export function setupServiceDrop(section,reduced,sounds){
  resize.observe(finish)
  const observer=new IntersectionObserver(update,{threshold:[0,.1,1]})
  observer.observe(line)
+ // A wrap jumps from below the divider to above it. The divider itself
+ // stays offscreen, so it cannot signal that its drop needs rearming.
+ observer.observe(section)
+ observer.observe(document.querySelector('#journey'))
  reduced.addEventListener('change',update)
  document.addEventListener('visibilitychange',update)
 
