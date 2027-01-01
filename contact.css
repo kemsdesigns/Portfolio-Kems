@@ -46,7 +46,7 @@
 .contactIdentity>span>span{display:block;font-size:14px;font-weight:400;letter-spacing:-.012em;color:var(--detail);margin-top:2px}
 .appMark{width:var(--mark);height:var(--mark);justify-content:center;color:white;flex:none}
 .appMark svg{width:33px;height:33px}
-.contactAction{height:46px;border-radius:36px;justify-content:center;gap:10px;border:2px solid var(--border);font-weight:500;font-size:17px}
+.contactAction{height:42px;border-radius:36px;justify-content:center;gap:10px;border:2px solid var(--border);font-weight:500;font-size:17px}
 .contactAction svg{width:17px;height:17px;stroke-width:2}
 .emailCard{--wash:linear-gradient(160deg,#1941a9,#337be5);--seal:#2965cc}
 .mailPaper{

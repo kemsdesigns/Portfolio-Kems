@@ -16,8 +16,8 @@ header{position:relative;z-index:9;margin:0 var(--edge);height:clamp(80px,10.6vh
 nav{gap:clamp(18px,2.55vw,46px);font-size:15px;font-weight:500}
 nav a{padding:12px 0;position:relative}nav a:after{content:'';position:absolute;width:6px;height:6px;background:#fa6fa4;bottom:2px;left:calc(50% - 3px);border-radius:50%;transform:scale(0);transition:.2s}
 nav a:hover:after,nav a[aria-current]:after{transform:scale(1)}
-.pill{display:inline-flex;gap:15px;padding:0 24px;height:50px;border-radius:32px;background:var(--pink);color:#201c1e;font-weight:500;justify-content:center;white-space:nowrap;transition:.22s}
-.contact{height:44px;font-size:15px;padding:0 21px}.dark{background:var(--ink);color:var(--paper)}.pill:hover{transform:translateY(-2px);box-shadow:0 6px 16px #35213219}
+.pill{display:inline-flex;gap:15px;padding:0 24px;height:46px;border-radius:32px;background:var(--pink);color:#201c1e;font-weight:500;justify-content:center;white-space:nowrap;transition:.22s}
+.contact{height:40px;font-size:15px;padding:0 21px}.dark{background:var(--ink);color:var(--paper)}.pill:hover{transform:translateY(-2px);box-shadow:0 6px 16px #35213219}
 h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(62px,6.55vw,132px);font-weight:500;letter-spacing:-.073em;line-height:1.04}
 em{font-family:Georgia,'Times New Roman',serif;font-weight:400;position:relative;letter-spacing:-.075em}
 .actions{gap:28px;flex-wrap:wrap}.under{font-weight:500;box-shadow:inset 0 -1px currentColor;padding:3px 0;gap:6px}.under:hover{box-shadow:inset 0 -3px var(--pink)}
@@ -85,3 +85,9 @@ nav.open{display:grid;gap:0;font-size:18px;max-height:calc(100dvh - 82px);overfl
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 .bio p a.under{display:inline;padding:0}
+
+/* Keep a little extra room for fingers around the shorter controls. */
+@media(pointer:coarse){
+ .pill,.galleryDock button{position:relative}
+ .pill::after,.galleryDock button::after{content:"";position:absolute;inset:-5px 0}
+}

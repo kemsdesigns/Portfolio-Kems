@@ -37,7 +37,7 @@ header .brand:hover img{transform:rotate(22deg) scale(1.08)}
  color:#3a0e21;border:1px solid #ec659750;
  box-shadow:inset 0 2px 3px #ffffff95,inset 0 -2px 3px #c3296026,0 3px 8px #cb356315
 }
-header .pill.contact{height:44px;padding:0 21px;gap:10px;font-weight:500;font-size:15px}
+header .pill.contact{height:40px;padding:0 21px;gap:10px;font-weight:500;font-size:15px}
 :is(.suggestions button:not(:first-child),.emails button,#copyAddress,.filters button[aria-pressed=false],.arrows button,.conversation form button:hover,.resume .under,#wave){
  color:var(--ink);background:var(--surface);border:1px solid var(--edge-dark);
  box-shadow:inset 0 2px 3px var(--edge-light),inset 0 -2px 3px var(--edge-dark),0 2px 4px var(--shadow)
@@ -65,7 +65,7 @@ header .pill.contact{height:44px;padding:0 21px;gap:10px;font-weight:500;font-si
 @media(max-width:760px){
  .utilities{gap:9px}
  header .brand img{width:28px;height:28px}
- header .pill.contact{font-size:13px;height:37px;padding:0 13px;gap:5px}
+ header .pill.contact{font-size:13px;height:34px;padding:0 13px;gap:5px}
  #appearance{height:32px;width:60px;padding:0 8px}
  #appearance svg{width:16px;height:16px}
  #appearance:before{width:26px;height:26px}

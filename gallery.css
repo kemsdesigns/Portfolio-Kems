@@ -12,7 +12,7 @@
 .galleryHeading p,.collaborate p{
  font-size:clamp(17px,1.5vw,21px);line-height:1.48;letter-spacing:-.018em;color:var(--mute);margin:0 0 1em
 }
-:is(.galleryHeading,.collaborate) .pill.dark{width:fit-content;padding:12px 20px;gap:12px;font-size:16px}
+:is(.galleryHeading,.collaborate) .pill.dark{width:fit-content;padding:0 20px;gap:12px;font-size:16px}
 .artGrid{
  scroll-margin-top:calc(var(--header) + 24px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
  gap:clamp(32px,4vw,64px) clamp(16px,2vw,32px)
@@ -33,7 +33,7 @@
  border:1px solid var(--line);border-radius:50px;background:color-mix(in srgb,var(--surface) 87%,transparent);
  backdrop-filter:blur(20px);box-shadow:0 8px 24px #0002
 }
-.galleryDock button{flex:auto;border-radius:50px;font-size:16px;font-weight:500;padding:10px 20px;color:var(--mute)}
+.galleryDock button{flex:auto;border-radius:50px;font-size:16px;font-weight:500;padding:8px 20px;color:var(--mute)}
 .galleryDock button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .galleryDock button[aria-pressed=false]:hover{color:var(--reading-ink)}
 .viewerFoot,.viewerTop,.originals{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -71,7 +71,7 @@
  .artGrid{grid-template-columns:1fr;gap:32px}
 }
 @media(max-width:580px){
- .galleryDock button{padding:10px clamp(6px,2.2vw,13px);font-size:clamp(12px,3.5vw,15px)}
+ .galleryDock button{padding:8px clamp(6px,2.2vw,13px);font-size:clamp(12px,3.5vw,15px)}
  .galleryDock{width:100%;padding:4px}
  .pieceTitle{font-size:20px}
  .artViewer{padding:12px;border-radius:16px}
@@ -90,7 +90,7 @@
 }
 .posterHeader{width:min(90vw,1480px);margin-inline:auto;display:flex;gap:18px;align-items:center}
 #landing #graphics-title{font:500 clamp(21px,1.85vw,32px)/1.1 Aeonik;color:var(--ink);letter-spacing:-.035em}
-#landing .posterHeader .pill{margin-left:auto;height:44px;padding:0 18px;font-size:15px;gap:8px}
+#landing .posterHeader .pill{margin-left:auto;height:40px;padding:0 18px;font-size:15px;gap:8px}
 .posterWindow{overflow:hidden;padding:20px 0;margin:-20px 0;scrollbar-width:none}
 .posterTrack{
  position:relative;display:flex;width:max-content;padding-inline:5vw;gap:clamp(12px,1.15vw,22px);
@@ -120,6 +120,6 @@
  .posterCaption{display:grid;gap:2px}
  .posterTrack button{margin-bottom:52px}
  #landing #graphics-title{font-size:clamp(18px,4.5vw,22px)}
- #landing .posterHeader .pill{height:36px;font-size:12px;padding:0 11px;gap:4px}
+ #landing .posterHeader .pill{height:34px;font-size:12px;padding:0 11px;gap:4px}
  .posterHeader svg{width:14px;height:14px}
 }

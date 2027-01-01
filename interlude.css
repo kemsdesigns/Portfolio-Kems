@@ -27,7 +27,7 @@
  content:'✳';position:absolute;inset:0;color:var(--reading-ink);font:500 .6em/1.7 Aeonik,sans-serif;
  opacity:var(--accent-in,0)
 }
-#landing .invite{position:relative;z-index:3;padding:0 23px;height:48px;flex:none;gap:12px;font-weight:500}
+#landing .invite{position:relative;z-index:3;padding:0 23px;height:44px;flex:none;gap:12px;font-weight:500}
 .invite svg{transition:transform .28s}
 .invite:hover svg{transform:translate(2px,-2px)}
 .flourish{display:block;flex:none;width:100vw;height:48px;margin-inline:calc(50% - 50vw);color:var(--reading-ink);stroke:none;pointer-events:none}
