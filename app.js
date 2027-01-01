@@ -3,7 +3,7 @@ import {closing,setupClosing} from './closing.js?v=phone2'
 import {setupSections} from './sections.js?v=touch4'
 import {setupGallery} from './gallery.js?v=phone3'
 import {interlude,setupReading,setupServiceDrop} from './interlude.js?v=phone3'
-import {encore} from './encore.js?v=press7'
+import {encore} from './encore.js?v=mobile8'
 import {companyLink} from './about.js?v=phone2'
 import {render,projects,stories,disposeChapters} from './pages.js?v=phone2'
 const $=s=>document.querySelector(s)

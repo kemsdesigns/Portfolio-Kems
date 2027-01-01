@@ -11,54 +11,65 @@ export function encore(stage,reduce){
   document.querySelector('#hello').animate([{opacity:.15},{opacity:1}],{duration:540})
   setTimeout(()=>returning=false,700)
  }
- const names='rally-team experience copylint1 mood-drum proofpage0 iso-keys screens/event screens/campaigns After-Five rally-district whack email-marketing hall marketing-suite Drip copylint3 gopaddi/workspace explore/27155532 proofpage3 field Scent-Studio-II type-rift campaigns Carry-On-Blue proofpage1 paper-pop crane-flight booth rally-meeting floor-plan budget ticket-design screens/orders experience-list pay-0 events-os2'.split(' ')
  let ready=false,frame=0,active=false,render,position,lastTime
+ const phone=matchMedia('(max-width:700px)')
  const lazy=new IntersectionObserver(([e])=>{
   active=e.isIntersecting
   if(!active)position=undefined
-  if(active&&!ready){ready=true;init()}
+  if(active&&!ready){
+   ready=true
+   fallback()
+   if(!reduce.matches)init().catch(fallback)
+  }
   request()
- },{rootMargin:'600px'})
+ },{rootMargin:'1800px 0px'})
  lazy.observe(stage)
+ new ResizeObserver(request).observe(canvas)
+ canvas.addEventListener('webglcontextlost',fallback)
  function request(){
   if(!active||!render||frame)return
   frame=requestAnimationFrame(time=>{
    frame=0
    const r=stage.getBoundingClientRect()
-   const travel=r.height-canvas.clientHeight
-   const top=innerHeight-canvas.clientHeight
+   const top=parseFloat(getComputedStyle(canvas.parentElement).top)
+   const travel=r.height-(innerHeight-top)
    const p=reduce.matches ? .105 : Math.min(1,Math.max(0,(top-r.top)/Math.max(1,travel)))
    // Smooth stepped mouse wheels without keeping a continuous render loop.
    const dt=Math.min(100,time-lastTime)
    lastTime=time
-   if(position==null||reduce.matches||Math.abs(p-position)>.32||Math.abs(p-position)<.00004)position=p
-   else position+=(p-position)*(1-Math.exp(-dt/54))
+   const delta=p-position
+   if(position==null||reduce.matches||Math.abs(delta)<.00004||(!phone.matches&&Math.abs(delta)>.32))position=p
+   else{
+    // Keep a fast upward swipe from jumping straight past the portrait.
+    const step=delta*(1-Math.exp(-dt/54))
+    position+=phone.matches?Math.min(step,dt/640):step
+   }
    const reveal=Math.min(1,Math.max(0,(position-.76)/.204))
    photo.style.opacity=reduce.matches?1:Math.min(1,reveal*7)
    photo.style.transform='translate(-50%,-50%) scale('+(reduce.matches?.65:.05+.95*reveal*reveal)+')'
    photo.inert=!reduce.matches&&reveal<.06
    render(position)
-   if(p>=.999&&position>.994&&!document.hidden)home()
+   if(p>=.999&&position>.994&&!document.hidden){home();return}
    if(position!==p)request()
   })
  }
+ // Use the actual tunnel as a scrollable fallback while the texture arrives
+ // and on devices where WebGL is unavailable or loses its context.
+ function fallback(){
+  canvas.style.background='url(assets/tunnel-still.webp) center/cover'
+  render=p=>{
+   canvas.style.transform='scale('+(1+p*.95+p*p*1.45)+') rotate('+(p*18)+'deg)'
+   canvas.style.opacity=1-Math.min(1,Math.max(0,(p-.8)/.17))
+  }
+  request()
+ }
  async function init(){
-  const atlas=document.createElement('canvas')
-  atlas.width=2048;atlas.height=2048
-  const ctx=atlas.getContext('2d')
-  async function tile(name,i){
-   const img=new Image()
-   img.src='assets/'+name+'.webp'
-   try{await img.decode()}catch{return}
-   const w=Math.min(img.width,img.height*4/3),h=w*.75
-   ctx.drawImage(img,(img.width-w)/2,(img.height-h)/2,w,h,i%6*341,Math.floor(i/6)*341,341,341)
-  }
-  // Bound parallel requests on slower preview hosts.
-  for(let i=0;i<names.length;i+=5){
-   await Promise.all(names.slice(i,i+5).map((name,j)=>tile(name,i+j)))
-  }
-  const gl=canvas.getContext('webgl',{antialias:true,alpha:false})
-  if(!gl){canvas.style.background='url('+atlas.toDataURL('image/jpeg')+') center/cover';render=()=>{};request();return}
+  // Pack all 36 designs in one 2048px WebP with six 341px tiles per row.
+  const atlas=new Image()
+  atlas.src='assets/tunnel-atlas.webp'
+  await atlas.decode()
+  const gl=canvas.getContext('webgl',{antialias:false,alpha:false})
+  if(!gl)return
   const program=gl.createProgram()
   function shader(type,src){
    const s=gl.createShader(type)
@@ -106,10 +117,14 @@ export function encore(stage,reduce){
     float dive=smoothstep(.25,1.,p);
     float fly=smoothstep(-.13,.37,p);
     float drop=smoothstep(.02,.43,p);
+    // On tall screens, approach from above and keep the vanishing point in view.
+    float portrait=1.-smoothstep(.68,1.05,aspect);
+    fly=mix(fly,.84+.16*fly,portrait);
+    drop=mix(drop,.26+.74*drop,portrait);
     float y=2.85-drop*3.45-dive*17.9;
     float z=4.65*(1.-fly);
     vec3 pos=point;
-    float turn=1.-smoothstep(.65,.83,p);
+    float turn=(1.-smoothstep(.65,.83,p))*(1.-.8*portrait);
     pos.xz+=bend(pos.y)*turn;
     pos-=vec3(0.,y,z);
     pos.xz-=bend(y)*turn;
@@ -119,9 +134,10 @@ export function encore(stage,reduce){
     float roll=drop*.38+dive*1.8;
     xy=mat2(cos(roll),sin(roll),-sin(roll),cos(roll))*xy;
     float focal=mix(1.72,1.28,drop)*min(1.,sqrt(aspect/.96));
+    focal=mix(focal,aspect*mix(1.83,1.46,drop),portrait);
     gl_Position=vec4(xy*vec2(focal/aspect,focal),1.003*d-.1,d);
     range=d;
-    uv=coord-vec2(0.,smoothstep(0.,.42,p)*2.6);
+    uv=coord*(aspect<.8 ? 12./18. : 1.)-vec2(0.,smoothstep(0.,.42,p)*2.6);
    }`)
   shader(gl.FRAGMENT_SHADER,`
    precision highp float;
@@ -141,7 +157,9 @@ export function encore(stage,reduce){
     float fog=max(smoothstep(6.3,12.,range),smoothstep(.855,.978,progress));
     gl_FragColor=vec4(mix(col*(.84+.16*seam),paper,fog),1.);
    }`)
-  gl.linkProgram(program);gl.useProgram(program)
+  gl.linkProgram(program)
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))return
+  gl.useProgram(program)
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW)
   for(const [name,size,offset] of [['point',3,0],['coord',2,12]]){
@@ -160,8 +178,9 @@ export function encore(stage,reduce){
   new MutationObserver(request).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
   for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)
   const progress=gl.getUniformLocation(program,'progress'),aspect=gl.getUniformLocation(program,'aspect')
+  canvas.style.background=canvas.style.opacity=canvas.style.transform=''
   render=p=>{
-   const d=Math.min(1.6,devicePixelRatio),w=Math.round(canvas.clientWidth*d),h=Math.round(canvas.clientHeight*d)
+   const d=Math.min(canvas.clientWidth<700?2:1.6,devicePixelRatio),w=Math.round(canvas.clientWidth*d),h=Math.round(canvas.clientHeight*d)
    if(!w||!h)return
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
    gl.uniform1f(progress,p);gl.uniform1f(aspect,w/h)

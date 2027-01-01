@@ -51,15 +51,7 @@ function intro(){
   for(const animation of reveals)animation.cancel()
   screen.remove()
  }
- if(reduced.matches){
-  screen.setAttribute('aria-label','Skip intro')
-  screen.replaceChildren(background)
-  screen.onclick=remove
-  document.body.prepend(screen)
-  timeout=setTimeout(remove,220)
-  background.animate({opacity:[1,0]},200).onfinish=remove
-  return
- }
+ if(reduced.matches)screen.setAttribute('aria-label','Skip intro')
 
  // These three paper cutouts become the existing hero stickers.
  const homes={ink:'pointer',spark:'bolt',petal:'bloom'}
@@ -166,12 +158,32 @@ function intro(){
   place(piece,px+(px-width*.5)*zoom*1.9,py+(py-height*.47)*zoom*1.9,
    piece.angle+piece.spin*(70*fan+80*zoom),1+fan*.45+zoom*4.2,clamp((1-t)/.14))
  }
- const start=performance.now()
+ // The browser can spend seconds laying out a cold page before its first paint.
+ // Only advance time while the visitor can actually see the intro.
+ let ms=0,lastFrame
+ if(reduced.matches){
+  cord.setAttribute('d',cordPath(width,base,depth))
+  for(const piece of pieces)place(piece,...rest(piece,depth),piece.angle)
+ }else collect(0)
  let pullAt=countTime+holdTime
  function tick(){
   clearTimeout(backup)
   cancelAnimationFrame(frame)
-  const ms=performance.now()-start
+  if(document.hidden)return
+  const now=performance.now()
+  if(lastFrame!=null)ms+=Math.min(80,now-lastFrame)
+  lastFrame=now
+  if(reduced.matches){
+   // Keep the counter and the illustrations without any movement or zoom.
+   number.textContent=Math.min(100,Math.floor(ms/10))
+   if(ms>=1260)return remove()
+   screen.style.opacity=1-clamp((ms-1100)/160)
+  }else draw()
+  if(removed)return
+  frame=requestAnimationFrame(tick)
+  backup=setTimeout(tick,120)
+ }
+ function draw(){
   const pull=ms-pullAt,air=pull-pullTime
   if(air>=flightTime)return remove()
   if(pull<0){
@@ -200,14 +212,13 @@ function intro(){
     for(const piece of pieces)fling(piece,air/flightTime,...rest(piece,load))
    }
   }
-  frame=requestAnimationFrame(tick)
-  backup=setTimeout(tick,80)
  }
  // A tap fast-forwards the count, never the spring or the landing.
  function launch(){
   if(pulled||removed)return
   prepareSound()
-  pullAt=performance.now()-start
+  if(reduced.matches)return remove()
+  pullAt=ms
   tick()
  }
  screen.onclick=launch
@@ -218,13 +229,28 @@ function intro(){
  window.addEventListener('hashchange',remove,options)
  window.addEventListener('pagehide',remove,options)
  window.addEventListener('orientationchange',remove,options)
- window.addEventListener('scroll',remove,{passive:true,...options})
+ // Initial scroll restoration and the browser toolbar can both emit scroll.
+ let fingerY
+ screen.addEventListener('touchstart',e=>{fingerY=e.touches[0]?.clientY},{passive:true,...options})
+ screen.addEventListener('touchmove',e=>{
+  if(Math.abs(e.touches[0]?.clientY-fingerY)>12)remove()
+ },{passive:true,...options})
+ document.addEventListener('visibilitychange',()=>{
+  lastFrame=undefined
+  clearTimeout(timeout)
+  if(!document.hidden)start()
+ },options)
  screen.addEventListener('wheel',remove,{passive:true,...options})
  reduced.addEventListener('change',remove,options)
  document.body.prepend(screen)
  prepareSound()
  for(const clip of ['candy-drop','portrait-stretch','portrait-pop'])loadSample(clip)
- timeout=setTimeout(remove,countTime+holdTime+pullTime+flightTime+250)
- tick()
+ function start(){
+  cancelAnimationFrame(frame)
+  clearTimeout(backup)
+  timeout=setTimeout(remove,8500)
+  frame=requestAnimationFrame(tick)
+ }
+ if(!document.hidden)start()
 }
 if(['','#/'].includes(location.hash))intro()

@@ -192,3 +192,13 @@ header{padding-inline:calc((100% - var(--folio))/2);border-bottom:1px solid var(
  #hello .elsewhere a svg:last-child{display:none}
  #hello .elsewhere .socialLogo{width:19px;height:19px}
 }
+
+/* The browser toolbar can shrink while the tunnel is pinned. */
+#after .endFrame{height:calc(100dvh - var(--header))}
+#after canvas{height:100%}
+@media(max-width:700px){
+ #after .returnPhoto{width:min(51vw,36svh)}
+}
+@media(max-width:700px) and (prefers-reduced-motion:no-preference){
+ #after{height:425svh}
+}
