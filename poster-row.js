@@ -1,19 +1,21 @@
 import {gridImage,prepareImages} from './grid-media.js?v=phone2'
-export function posterRow(icon,graphics){
- const images=graphics.flatMap(p=>p.images.map((src,i)=>({src,alt:p.captions[i],ratio:p.ratio,brand:p.brand,credit:p.credit})))
- return `<section id="graphics" aria-labelledby="graphics-title">
+export function posterRow(icon,{id,heading,items}){
+ const cards=items.flatMap((item,index)=>item.images.map((src,frame)=>{
+  const title=item.brand||item.title
+  const caption=item.credit||item.captions?.[frame]||item.description
+  return `<button style="--ratio:${item.ratio}" data-item="${index}" data-frame="${frame}" type="button" aria-haspopup="dialog" aria-label="Open ${title} — ${caption}">
+   ${gridImage(src,caption)}
+   <span class="posterCaption">${title} <span>${caption}</span></span>
+  </button>`
+ }))
+ return `<section class="posterRow" id="${id}" aria-labelledby="${id}-title">
   <div class="posterPin">
    <div class="posterHeader">
-    <h2 id="graphics-title">Social media designs</h2>
+    <h2 id="${id}-title">${heading}</h2>
     <a href="#/contact" class="pill dark">Contact me ${icon('arrow')}</a>
    </div>
    <div class="posterWindow">
-    <div class="posterTrack">
-     ${images.map(({alt,src,ratio,brand,credit})=>`<button style="--ratio:${ratio}" type="button" aria-haspopup="dialog" aria-label="Open ${brand} graphic — ${alt}">
-      ${gridImage(src,alt)}
-      <span class="posterCaption">${brand} <span>${credit||alt}</span></span>
-     </button>`).join('')}
-    </div>
+    <div class="posterTrack">${cards.join('')}</div>
    </div>
   </div>
  </section>`
@@ -46,7 +48,7 @@ export function setupPosters(section,open){
   paint()
  }
  cards.forEach(card=>{
-  card.onclick=()=>open(card.querySelector('img').dataset.original)
+  card.onclick=()=>open(Number(card.dataset.item),Number(card.dataset.frame))
   card.onfocus=()=>{
    if(!card.matches(':focus-visible'))return
    const x=Math.max(0,Math.min(travel,card.offsetLeft+(card.clientWidth-viewport.clientWidth)/2))
