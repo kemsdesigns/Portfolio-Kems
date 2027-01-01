@@ -1,21 +1,88 @@
-export function encore(stage,reduce){
+export function encore(stage,reduce,syncHero){
  const canvas=stage.querySelector('canvas')
  const photo=stage.querySelector('.returnPhoto')
- let returning=false
+ const portrait=document.querySelector('#hello .snapshot')
+ photo.append(portrait.querySelector('.portraitPrint').cloneNode(true))
+ let endTimer,touching=false,lastLift=-Infinity
+ function cancelReturn(){
+  clearTimeout(endTimer)
+  endTimer=undefined
+ }
+ // A swipe can reach the bottom before the finger lifts. Don't let the
+ // rest of that gesture scroll the visitor past the start of the next lap.
+ function touch(e){
+  touching=e.touches.length>0
+  if(touching)cancelReturn()
+  else{
+   lastLift=performance.now()
+   request()
+  }
+ }
+ for(const name of ['touchstart','touchend','touchcancel']){
+  document.addEventListener(name,touch,{capture:true,passive:true})
+ }
+ window.addEventListener('wheel',()=>{
+  if(endTimer!=null){cancelReturn();request()}
+ },{passive:true})
+ function endFlick(){
+  if(performance.now()-lastLift>900)return
+  // Cancel residual touch inertia during the handoff. Release immediately on
+  // the next input so a new swipe always moves through the profile normally.
+  const root=document.documentElement
+  const previous=root.style.overflowY
+  const reset=new AbortController()
+  const timer=setTimeout(release,540)
+  function release(){
+   clearTimeout(timer)
+   reset.abort()
+   root.style.overflowY=previous
+  }
+  for(const name of ['pointerdown','touchstart','wheel','keydown','pagehide']){
+   window.addEventListener(name,release,{capture:true,passive:true,signal:reset.signal})
+  }
+  root.style.overflowY='hidden'
+ }
  function home(){
-  if(returning||reduce.matches||stage.closest('[hidden]'))return
-  returning=true
+  cancelReturn()
+  if(document.hidden||stage.closest('[hidden]')||stage.getBoundingClientRect().top>innerHeight)return
+  const from=photo.getBoundingClientRect()
+  endFlick()
   history.replaceState(null,'','#/')
   window.scrollTo({top:0,behavior:'instant'})
-  document.querySelector('#hello .snapshot').focus({preventScroll:true})
-  document.querySelector('#hello').animate([{opacity:.15},{opacity:1}],{duration:540})
-  setTimeout(()=>returning=false,700)
+  // Restore the pinned desktop layout before measuring the landing spot.
+  syncHero()
+  position=undefined
+  document.querySelector('#content').focus({preventScroll:true})
+  if(reduce.matches)return
+  const board=portrait.closest('.pinboard')
+  // The last image in the tunnel and the draggable portrait are the same print.
+  // Carry it to the first screen while the surrounding copy comes back in.
+  const to=portrait.getBoundingClientRect()
+  const dx=from.x+from.width/2-to.x-to.width/2
+  const dy=from.y+from.height/2-to.y-to.height/2
+  const flight=portrait.animate([
+   {transform:'translate('+dx+'px,'+dy+'px) scale('+from.width/to.width+')'},
+   {transform:'none'}
+  ],{duration:570,easing:'cubic-bezier(.22,.74,.2,1)'})
+  const stop=()=>flight.cancel()
+  portrait.addEventListener('pointerdown',stop,{once:true})
+  flight.onfinish=flight.oncancel=()=>portrait.removeEventListener('pointerdown',stop)
+  const content=board.querySelectorAll('#hello>:not(.portrait),.portrait span,.introLine,.decal')
+  for(const el of content)el.animate([{opacity:0},{opacity:1}],{delay:135,duration:400,fill:'backwards'})
  }
+ photo.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  e.stopPropagation()
+  home()
+ })
  let ready=false,frame=0,active=false,render,position,lastTime
- const phone=matchMedia('(max-width:700px)')
  const lazy=new IntersectionObserver(([e])=>{
   active=e.isIntersecting
-  if(!active)position=undefined
+  if(!active){
+   position=undefined
+   cancelReturn()
+  }
   if(active&&!ready){
    ready=true
    fallback()
@@ -24,32 +91,48 @@ export function encore(stage,reduce){
   request()
  },{rootMargin:'1800px 0px'})
  lazy.observe(stage)
+ document.addEventListener('visibilitychange',request)
  new ResizeObserver(request).observe(canvas)
  canvas.addEventListener('webglcontextlost',fallback)
  function request(){
-  if(!active||!render||frame)return
+  if(!active||!render||frame||document.hidden)return
   frame=requestAnimationFrame(time=>{
    frame=0
    const r=stage.getBoundingClientRect()
    const top=parseFloat(getComputedStyle(canvas.parentElement).top)
-   const travel=r.height-(innerHeight-top)
-   const p=reduce.matches ? .105 : Math.min(1,Math.max(0,(top-r.top)/Math.max(1,travel)))
-   // Smooth stepped mouse wheels without keeping a continuous render loop.
-   const dt=Math.min(100,time-lastTime)
+   // The document's scroll limit remains reachable when phone toolbars change height.
+   const root=document.scrollingElement
+   const remaining=root.scrollHeight-root.clientHeight-scrollY
+   const travel=Math.max(1,remaining+top-r.top)
+   const p=remaining<=3?1:Math.max(0,1-remaining/travel)
+   const dt=Math.min(80,time-lastTime)
    lastTime=time
+   if(position==null)position=Math.min(p,.78)
    const delta=p-position
-   if(position==null||reduce.matches||Math.abs(delta)<.00004||(!phone.matches&&Math.abs(delta)>.32))position=p
-   else{
-    // Keep a fast upward swipe from jumping straight past the portrait.
-    const step=delta*(1-Math.exp(-dt/54))
-    position+=phone.matches?Math.min(step,dt/640):step
-   }
+   if(Math.abs(delta)<.0001||reduce.matches)position=p
+   else position+=Math.min(delta*(1-Math.exp(-dt/54)),dt/640)
    const reveal=Math.min(1,Math.max(0,(position-.76)/.204))
-   photo.style.opacity=reduce.matches?1:Math.min(1,reveal*7)
-   photo.style.transform='translate(-50%,-50%) scale('+(reduce.matches?.65:.05+.95*reveal*reveal)+')'
-   photo.inert=!reduce.matches&&reveal<.06
-   render(position)
-   if(p>=.999&&position>.994&&!document.hidden){home();return}
+   if(reduce.matches){
+    // A scroll-linked dissolve keeps the return reachable without a camera dive.
+    const fade=Math.min(1,Math.max(0,(p-.18)/.65))
+    render(0)
+    canvas.style.opacity=1-fade
+    photo.style.opacity=fade
+    photo.style.transform='translate(-50%,-50%)'
+    photo.inert=fade<.15
+   }else{
+    canvas.style.opacity=''
+    render(position)
+    photo.style.opacity=Math.min(1,reveal*7)
+    photo.style.transform='translate(-50%,-50%) scale('+(.05+.95*reveal*reveal)+')'
+    photo.inert=reveal<.06
+   }
+   if(p===1&&position>.994&&!touching&&!document.hidden){
+    // Show the final frame even on a fast flick. Reversing direction cancels the loop.
+    if(endTimer==null)endTimer=setTimeout(home,145)
+   }else{
+    cancelReturn()
+   }
    if(position!==p)request()
   })
  }

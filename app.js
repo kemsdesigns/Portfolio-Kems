@@ -3,7 +3,7 @@ import {closing,setupClosing} from './closing.js?v=phone2'
 import {setupSections} from './sections.js?v=touch4'
 import {setupGallery} from './gallery.js?v=phone3'
 import {interlude,setupReading,setupServiceDrop} from './interlude.js?v=phone3'
-import {encore} from './encore.js?v=mobile8'
+import {encore} from './encore.js?v=loop9'
 import {companyLink} from './about.js?v=phone2'
 import {render,projects,stories,disposeChapters} from './pages.js?v=phone2'
 const $=s=>document.querySelector(s)
@@ -73,11 +73,11 @@ landing.innerHTML=`
 </div>
 ${interlude(icon)}
 ${closing()}
-<div id="after"><div class="endFrame"><canvas aria-label="A tunnel of Esther’s designs"></canvas><a href="#/" aria-label="Return to the top" class="returnPhoto"><img src="assets/kemi-small.jpeg" alt="Esther Omosehin Oluwakemi"></a></div></div>
+<div id="after"><div class="endFrame"><canvas aria-label="A tunnel of Esther’s designs"></canvas><a href="#/" aria-label="Return to the top" class="returnPhoto"></a></div></div>
 `
 import {interactions} from './motion.js?v=phone2'
-const refreshEncore=encore($('#after'),reduced)
 const split=splitView(landing,reduced)
+const refreshEncore=encore($('#after'),reduced,split.sync)
 setupCoverMotion(landing)
 const sounds=interactions(landing,box,reduced)
 setupReading($('#why'),reduced,sounds)

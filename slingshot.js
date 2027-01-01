@@ -23,10 +23,11 @@ function cordPath(width,base,sag){
 
 function intro(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const gentle=reduced.matches
  const width=innerWidth,height=innerHeight
  const narrow=width<700
  const size=Math.min(narrow?50:78,width*.136,height*.142)
- const base=height*.69+30,depth=height*.125
+ const base=height*.69+30,depth=gentle?Math.min(32,height*.05):height*.125
  const screen=document.createElement('button')
  screen.type='button'
  screen.id='slingIntro'
@@ -51,7 +52,6 @@ function intro(){
   for(const animation of reveals)animation.cancel()
   screen.remove()
  }
- if(reduced.matches)screen.setAttribute('aria-label','Skip intro')
 
  // These three paper cutouts become the existing hero stickers.
  const homes={ink:'pointer',spark:'bolt',petal:'bloom'}
@@ -84,6 +84,8 @@ function intro(){
  let endY,launched=false,pulled=false,lastSound=-100
  function release(){
   launched=true
+  playSample('portrait-pop',.93,.8)
+  if(gentle)return
   const line=document.querySelector('.introLine')?.getBoundingClientRect()
   endY=line?.height?Math.min(height+48,line.top+30):height+48
   for(const piece of pieces){
@@ -95,7 +97,6 @@ function intro(){
    piece.target={x:rect.left+rect.width/2,y:rect.top+rect.height/2,
     size:parseFloat(getComputedStyle(target).width)/size,angle:Math.atan2(matrix.b,matrix.a)*180/Math.PI}
   }
-  playSample('portrait-pop',.93,.8)
   // Animate translate independently of the transforms set by splitView.
   const hero=document.querySelectorAll('header,#hello>.portrait,#hello>h1,#hello>.role,#hello>.introCopy,#hello>.elsewhere')
   hero.forEach((el,i)=>reveals.push(el.animate(
@@ -110,7 +111,7 @@ function intro(){
  }
  function rest(piece,sag){
   const weight=clamp(sag/depth)
-  const u=.5+piece.lane*.88*(1-.42*weight)
+  const u=.5+piece.lane*.88*(1-(gentle?.1:.42)*weight)
   return [u*width,base+sag*bowl(u)-size*(.29+piece.row*.5*weight)]
  }
  function collect(ms){
@@ -127,6 +128,11 @@ function intro(){
    const fall=clamp(1+age/(countTime*.18))
    const [x,y]=rest(piece,sag)
    if(age<0){
+    if(gentle){
+     // A short drop onto the cord, without crossing the whole viewport.
+     place(piece,x,y-size*.8*(1-fall*fall),piece.angle-8*(1-fall),1,clamp(fall*2))
+     continue
+    }
     const origin=width*(.5+.88*piece.lane)
     place(piece,mix(origin,x,fall),mix(-size,y,fall*fall),piece.angle-130*(1-fall))
    }else{
@@ -138,7 +144,7 @@ function intro(){
      }
     }
     const s=age/1000
-    const bounce=Math.abs(Math.sin(s*11))*Math.min(30,size*.52)*Math.exp(-6*s)
+    const bounce=Math.abs(Math.sin(s*11))*(gentle?6:Math.min(30,size*.52))*Math.exp(-6*s)
     place(piece,x,y-bounce,piece.angle+14*Math.exp(-5*s)*Math.sin(s*16))
    }
   }
@@ -161,10 +167,7 @@ function intro(){
  // The browser can spend seconds laying out a cold page before its first paint.
  // Only advance time while the visitor can actually see the intro.
  let ms=0,lastFrame
- if(reduced.matches){
-  cord.setAttribute('d',cordPath(width,base,depth))
-  for(const piece of pieces)place(piece,...rest(piece,depth),piece.angle)
- }else collect(0)
+ collect(0)
  let pullAt=countTime+holdTime
  function tick(){
   clearTimeout(backup)
@@ -173,19 +176,14 @@ function intro(){
   const now=performance.now()
   if(lastFrame!=null)ms+=Math.min(80,now-lastFrame)
   lastFrame=now
-  if(reduced.matches){
-   // Keep the counter and the illustrations without any movement or zoom.
-   number.textContent=Math.min(100,Math.floor(ms/10))
-   if(ms>=1260)return remove()
-   screen.style.opacity=1-clamp((ms-1100)/160)
-  }else draw()
+  draw()
   if(removed)return
   frame=requestAnimationFrame(tick)
   backup=setTimeout(tick,120)
  }
  function draw(){
   const pull=ms-pullAt,air=pull-pullTime
-  if(air>=flightTime)return remove()
+  if(air>=(gentle?420:flightTime))return remove()
   if(pull<0){
    number.textContent=Math.min(100,Math.floor(ms*100/countTime))
    collect(ms)
@@ -204,6 +202,18 @@ function intro(){
    }else{
     if(!launched)release()
     if(removed)return
+    if(gentle){
+     // Keep the spring and staggered release. Avoid full-screen zoom and spin.
+     const sag=load*(1-easeOut(air/210))
+     cord.setAttribute('d',cordPath(width,base,sag))
+     for(const piece of pieces){
+      const t=clamp((air-piece.row*45)/290)
+      const [x,y]=rest(piece,load)
+      place(piece,x,y-size*.9*easeOut(t),piece.angle+9*t,1,1-t)
+     }
+     screen.style.opacity=1-clamp((air-140)/280)
+     return
+    }
     const travel=ease((air-80)/780)
     const sag=load*Math.exp(-air*.0055)*Math.cos(air*.019)
     cord.setAttribute('d',cordPath(width,mix(base,endY,travel),sag))
@@ -217,7 +227,6 @@ function intro(){
  function launch(){
   if(pulled||removed)return
   prepareSound()
-  if(reduced.matches)return remove()
   pullAt=ms
   tick()
  }
