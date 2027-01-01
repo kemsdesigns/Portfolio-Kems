@@ -1,4 +1,4 @@
-import {prepareSound,playSample} from './sound.js?v=phone2'
+import {prepareSound,playSample,loadSample} from './sound.js?v=phone2'
 // Only a fresh visit to Home gets the intro. Keep shared project links instant.
 ;(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -11,8 +11,7 @@ import {prepareSound,playSample} from './sound.js?v=phone2'
  const number=screen.querySelector('strong span')
  const events=new AbortController()
  const options={signal:events.signal}
- // Short, damped slaps with a softer sticky tail. Never queue a backlog
- // of early hits if the browser waits for a gesture to allow sound.
+ // Keep the procedural slap as an offline fallback for the short recording.
  let slap
  function makeSlap(){
   const audio=prepareSound()
@@ -29,29 +28,65 @@ import {prepareSound,playSample} from './sound.js?v=phone2'
    data[i]=Math.min(1,i/(hz*.001))*(.46*thump*Math.exp(-t*43)+noise*(1.25*Math.exp(-t*63)+.32*tail))
   }
  }
- makeSlap()
- function playHit(size,delay){
+ const sample=loadSample('gum-splat').then(buffer=>{slap=buffer})
+ function playHit(size,delay,first=false){
   if(!slap)makeSlap()
-  if(slap)playSample(slap,1.29-size*.012+Math.random()*.08,.47+size*.009,delay)
+  if(slap)playSample(slap,first ? .92 : 1.27-size*.012+Math.random()*.12,first ? 1 : .48+size*.009,delay)
  }
- // A fresh browser may need a gesture before the first audible hit.
- // Let a tap anywhere on the blocked intro unlock the rest of the sequence.
- let locked=false
+
+ // Let the page and artwork load while waiting for browser audio permission.
+ // Start the clock *after* permission so even a late tap gets the first hit.
+ const startLabel=matchMedia('(pointer:coarse)').matches?'Tap to start':'Click to start'
  const hint=document.createElement('span')
  hint.className='gumSound'
- hint.textContent=matchMedia('(pointer:coarse)').matches?'Tap for sound':'Click for sound'
- const promptTimer=setTimeout(()=>{
-  const audio=prepareSound()
-  if(!audio||audio.state==='running')return
-  locked=true
+ hint.innerHTML='<span class="gumPlay" aria-hidden="true"></span>'+startLabel
+ let waiting=true,starting=false,timeout,pressedStart=false
+ function prompt(){
+  screen.classList.add('waiting')
   screen.append(hint)
-  screen.setAttribute('aria-label',hint.textContent)
- },180)
- function unlock(){
-  if(!locked)return
-  locked=false
+  screen.setAttribute('aria-label',startLabel)
+ }
+ function begin(){
+  if(!waiting||!screen.isConnected)return
+  waiting=false
   hint.remove()
+  screen.classList.remove('waiting')
   screen.setAttribute('aria-label','Skip intro')
+  timeout=setTimeout(remove,8000)
+  frame=requestAnimationFrame(tick)
+ }
+ async function start(event){
+  if(starting||!waiting||document.hidden)return
+  starting=true
+  const audio=prepareSound(event)
+  if(audio&&audio.state!=='running'){
+   // Give an already permitted context a chance to start before showing a prompt.
+   await new Promise(resolve=>{
+    const done=()=>{
+     clearTimeout(limit)
+     audio.removeEventListener('statechange',done)
+     resolve()
+    }
+    const limit=setTimeout(done,event?750:130)
+    audio.addEventListener('statechange',done,{once:true})
+   })
+   if(!screen.isConnected)return
+   if(audio.state!=='running'&&!event){
+    starting=false
+    prompt()
+    // Some browsers start audio asynchronously even when autoplay is allowed.
+    const onReady=()=>{
+     if(audio.state!=='running'||!waiting||document.hidden)return
+     audio.removeEventListener('statechange',onReady)
+     start()
+    }
+    audio.addEventListener('statechange',onReady,options)
+    return
+   }
+  }
+  // A slow or missing WAV must not hold up the portfolio.
+  await Promise.race([sample,new Promise(resolve=>setTimeout(resolve,850))])
+  begin()
  }
  // Position the hits around the type. On phones the long axis runs vertically.
  const hits=[
@@ -66,7 +101,6 @@ import {prepareSound,playSample} from './sound.js?v=phone2'
  const pieces=[]
  const shapes=[]
  let failed=0
- const timeout=setTimeout(remove,8000)
 
  // The counter follows the homepage, independently of the gallery and videos.
  // Fire the first splash as soon as a texture is decoded, even on a cold visit.
@@ -100,19 +134,18 @@ import {prepareSound,playSample} from './sound.js?v=phone2'
   screen.insertBefore(piece,screen.querySelector('.gumReadout'))
   pieces[i]=piece
   hit++
-  playHit(size,reduced.matches ? .025 : .14)
+  playHit(size,reduced.matches ? .025 : .14,hit===1)
   // Continue hitting the glass while a slow resource is still pending.
   nextHit=now+(complete===tasks.length?72:104)+(hit%3)*6
  }
  function remove(){
   clearTimeout(timeout)
-  clearTimeout(promptTimer)
   cancelAnimationFrame(frame)
   events.abort()
   screen.remove()
  }
  function skip(){
-  if(ending){remove();return}
+  if(ending||waiting){remove();return}
   playHit(26,0)
   ending=true
   cancelAnimationFrame(frame)
@@ -144,12 +177,13 @@ import {prepareSound,playSample} from './sound.js?v=phone2'
  }
  // Tapping the gum unlocks sound on phones without ending the sequence.
  // The background and keyboard shortcuts still skip it.
+ // A touch can unlock audio on pointerdown, before its click arrives.
+ screen.onpointerdown=()=>{pressedStart=waiting}
  screen.onclick=e=>{
-  if(locked){
-   unlock()
-   playHit(30,0)
-   return
-  }
+  const wasStart=pressedStart
+  pressedStart=false
+  if(waiting){start(e);return}
+  if(wasStart)return
   if(ending||!e.target.closest('.gumPiece'))return skip()
   if(reduced.matches)return playHit(30,0)
   const piece=e.target
@@ -158,12 +192,15 @@ import {prepareSound,playSample} from './sound.js?v=phone2'
  }
  window.addEventListener('keydown',e=>{
   if(e.key==='Tab'){remove();return}
-  if(locked&&['Enter',' '].includes(e.key)){e.preventDefault();unlock();playHit(30,0);return}
+  if(waiting&&['Enter',' '].includes(e.key)){e.preventDefault();start(e);return}
   if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();skip()}
  },options)
  window.addEventListener('hashchange',remove,options)
  window.addEventListener('pagehide',remove,options)
  screen.addEventListener('wheel',skip,{passive:true,...options})
  reduced.addEventListener('change',remove,options)
- frame=requestAnimationFrame(tick)
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&waiting)start()
+ },options)
+ start()
 })()

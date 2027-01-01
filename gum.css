@@ -35,4 +35,22 @@
  #gumIntro .gumPiece{animation:soft-hit .16s ease-out both}
  @keyframes soft-hit{from{opacity:0}to{opacity:1}}
 }
-.gumSound{position:absolute;bottom:max(8%,env(safe-area-inset-bottom));background:var(--paper);color:var(--ink);font:500 14px/1.4 Aeonik,sans-serif;border-radius:18px;padding:6px 14px;box-shadow:0 1px 10px #0002}
+#gumIntro.waiting .gumReadout{display:none}
+.gumSound{
+ position:relative;display:grid;justify-items:center;gap:16px;
+ font:500 17px/1.3 Aeonik,sans-serif;letter-spacing:-.025em
+}
+.gumPlay{
+ width:clamp(118px,18vmin,162px);aspect-ratio:1;display:grid;place-items:center;
+ background:url(assets/gum/1.webp) center/contain no-repeat;
+ filter:drop-shadow(0 6px 16px #da287726)
+}
+.gumPlay:after{
+ content:"";margin-left:5%;width:18%;height:22%;background:white;
+ clip-path:polygon(0 0,100% 50%,0 100%);border-radius:20%
+}
+#gumIntro.waiting:active .gumPlay{scale:.93}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .gumPlay{transition:transform .22s ease-out}
+ #gumIntro.waiting:hover .gumPlay{transform:rotate(-5deg) scale(1.06)}
+}
