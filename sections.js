@@ -22,7 +22,7 @@ export function setupSections(home,split){
  scrubIndex(nav,links)
  function track(){
   if(home.hidden)return
-  const index=entries.findLastIndex(([key])=>scrollY+(key==='work'?split.dock*.3:innerHeight*.28)>=positions.get(key))
+  const index=split.looping?0:entries.findLastIndex(([key])=>scrollY+(key==='work'?split.dock*.3:innerHeight*.28)>=positions.get(key))
   if(index===active||index<0)return
   links[active]?.removeAttribute('aria-current')
   active=index

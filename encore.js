@@ -11,10 +11,10 @@ export function encore(stage,reduce,split){
   return x*x*(3-2*x)
  }
  // Keep the first screen in its own layout. Pin that same screen over the
- // tunnel for the last part of a phone scroll, reserving its original space.
+ // tunnel for the last part of the scroll, reserving its original space.
  let pinned=false
  function reserve(){
-  if(!pinned)return
+  if(!pinned||!split.native)return
   scene.style.setProperty('--board-space',board.getBoundingClientRect().height+'px')
  }
  new ResizeObserver(reserve).observe(board)
@@ -23,17 +23,18 @@ export function encore(stage,reduce,split){
   pinned=value
   if(value)reserve()
   scene.classList.toggle('closing-loop',value)
+  split.sync()
   if(!value){
-   for(const name of ['--board-space','--copy-in','--detail-in','--portrait-in']){
+   for(const name of ['--board-space','--board-y','--copy-in','--detail-in','--portrait-in']){
     scene.style.removeProperty(name)
    }
   }
  }
- function mobileEnding(p){
+ function ending(p,distance){
   const quiet=reduce.matches
   const settle=ramp(p,.78,.941)
   const fade=quiet?ramp(p,.21,.58):ramp(p,.708,.79)
-  const copy=quiet?ramp(p,.758,.955):ramp(p,.917,.976)
+  const copy=quiet?ramp(p,.758,1):ramp(p,.9,1)
   const swap=quiet?ramp(p,.67,.81):ramp(p,.941,.958)
   pin(p>(quiet ? .64 : .78))
   if(fade<1)render(quiet ? .12*ramp(p,0,.55) : clamp(p/.805))
@@ -43,6 +44,11 @@ export function encore(stage,reduce,split){
   const visible=quiet?ramp(p,.34,.55):ramp(p,.61,.69)
   let dx=0,dy=0,scale=quiet?1:.04+.96*ramp(p,.61,.78)
   if(pinned){
+   // Match native scrolling pixel for pixel at the seam, easing out of
+   // the tunnel while the profile is still coming into view.
+   if(split.native&&!quiet){
+    scene.style.setProperty('--board-y',distance/(1+distance/86)+'px')
+   }else scene.style.removeProperty('--board-y')
    if(!quiet){
     const slot=portrait.getBoundingClientRect()
     const frameBox=canvas.parentElement.getBoundingClientRect()
@@ -58,73 +64,18 @@ export function encore(stage,reduce,split){
   photo.style.opacity=String(visible*(1-swap))
   photo.inert=visible<.1||swap>.8
  }
- let endTimer,touching=false,lastLift=-Infinity
- function cancelReturn(){
-  clearTimeout(endTimer)
-  endTimer=undefined
- }
- // A swipe can reach the bottom before the finger lifts. Don't let the
- // rest of that gesture scroll the visitor past the start of the next lap.
- function touch(e){
-  touching=e.touches.length>0
-  if(touching)cancelReturn()
-  else{
-   lastLift=performance.now()
-   request()
-  }
- }
- for(const name of ['touchstart','touchend','touchcancel']){
-  document.addEventListener(name,touch,{capture:true,passive:true})
- }
- window.addEventListener('wheel',()=>{
-  if(endTimer!=null){cancelReturn();request()}
- },{passive:true})
- function endFlick(){
-  if(performance.now()-lastLift>900)return
-  // Cancel residual touch inertia during the handoff. Release immediately on
-  // the next input so a new swipe always moves through the profile normally.
-  const root=document.documentElement
-  const previous=root.style.overflowY
-  const reset=new AbortController()
-  const timer=setTimeout(release,540)
-  function release(){
-   clearTimeout(timer)
-   reset.abort()
-   root.style.overflowY=previous
-  }
-  for(const name of ['pointerdown','touchstart','wheel','keydown','pagehide']){
-   window.addEventListener(name,release,{capture:true,passive:true,signal:reset.signal})
-  }
-  root.style.overflowY='hidden'
- }
- function home(){
-  cancelReturn()
-  if(document.hidden||stage.closest('[hidden]')||stage.getBoundingClientRect().top>innerHeight)return
-  const matched=pinned&&position>=.975
-  const from=photo.getBoundingClientRect()
-  endFlick()
+ function home(offset=0){
+  if(document.hidden||stage.closest('[hidden]'))return
   history.replaceState(null,'','#/')
-  pin(false)
-  window.scrollTo({top:0,behavior:'instant'})
-  // Restore the pinned desktop layout before measuring the landing spot.
-  split.sync()
-  position=undefined
-  document.querySelector('#content').focus({preventScroll:true})
-  if(matched||reduce.matches)return
-  // The last image in the tunnel and the draggable portrait are the same print.
-  // Carry it to the first screen while the surrounding copy comes back in.
-  const to=portrait.getBoundingClientRect()
-  const dx=from.x+from.width/2-to.x-to.width/2
-  const dy=from.y+from.height/2-to.y-to.height/2
-  const flight=portrait.animate([
-   {transform:'translate('+dx+'px,'+dy+'px) scale('+from.width/to.width+')'},
-   {transform:'none'}
-  ],{duration:570,easing:'cubic-bezier(.22,.74,.2,1)'})
-  const stop=()=>flight.cancel()
-  portrait.addEventListener('pointerdown',stop,{once:true})
-  flight.onfinish=flight.oncancel=()=>portrait.removeEventListener('pointerdown',stop)
-  const content=board.querySelectorAll('#hello>:not(.portrait),.portrait span,.introLine,.decal')
-  for(const el of content)el.animate([{opacity:0},{opacity:1}],{delay:135,duration:400,fill:'backwards'})
+  // One scroll turn: restore document flow at the exact same pose. An
+  // ongoing wheel or finger gesture is free to keep moving from here.
+  window.scrollTo({top:offset,behavior:'instant'})
+  if(pinned)pin(false)
+  else split.sync()
+  const focused=document.activeElement
+  if(focused&&focused!==document.body&&focused.closest('#landing')){
+   document.querySelector('#content').focus({preventScroll:true})
+  }
  }
  photo.addEventListener('click',e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
@@ -132,13 +83,11 @@ export function encore(stage,reduce,split){
   e.stopPropagation()
   home()
  })
- let ready=false,frame=0,active=false,render,position,lastTime
+ let ready=false,frame=0,active=false,render
  const lazy=new IntersectionObserver(([e])=>{
   active=e.isIntersecting
   if(!active){
    pin(false)
-   position=undefined
-   cancelReturn()
   }
   if(active&&!ready){
    ready=true
@@ -153,51 +102,22 @@ export function encore(stage,reduce,split){
  canvas.addEventListener('webglcontextlost',fallback)
  function request(){
   if(!active||!render||frame||document.hidden)return
-  frame=requestAnimationFrame(time=>{
+  frame=requestAnimationFrame(()=>{
    frame=0
    const r=stage.getBoundingClientRect()
    const top=parseFloat(getComputedStyle(canvas.parentElement).top)
    // The document's scroll limit remains reachable when phone toolbars change height.
    const root=document.scrollingElement
    const remaining=root.scrollHeight-root.clientHeight-scrollY
-   const travel=Math.max(1,remaining+top-r.top)
-   const p=remaining<=3?1:Math.max(0,1-remaining/travel)
-   const dt=lastTime==null?16:Math.min(80,time-lastTime)
-   lastTime=time
-   if(position==null)position=Math.min(p,.78)
-   const delta=p-position
-   const mobile=split.native
-   if(!mobile)pin(false)
-   if(Math.abs(delta)<.0001||reduce.matches||p===0)position=p
-   else{
-    const duration=mobile&&position>.72?2300:640
-    position+=Math.min(delta*(1-Math.exp(-dt/54)),dt/duration)
+   const total=Math.max(1,remaining+top-r.top)
+   // Wrap before the physical bottom so the browser never runs out of
+   // scroll range. Carry the part of the gesture beyond the seam with it.
+   const reserve=Math.min(total*.2,innerHeight)
+   if(remaining<=reserve){
+    home(remaining<=0?0:reserve-remaining)
+    return
    }
-   const reveal=Math.min(1,Math.max(0,(position-.76)/.204))
-   if(mobile)mobileEnding(position)
-   else if(reduce.matches){
-    // A scroll-linked dissolve keeps the return reachable without a camera dive.
-    const fade=Math.min(1,Math.max(0,(p-.18)/.65))
-    render(0)
-    canvas.style.opacity=1-fade
-    photo.style.opacity=fade
-    photo.style.transform='translate(-50%,-50%)'
-    photo.inert=fade<.15
-   }else{
-    canvas.style.opacity=''
-    render(position)
-    photo.style.opacity=Math.min(1,reveal*7)
-    photo.style.transform='translate(-50%,-50%) scale('+(.05+.95*reveal*reveal)+')'
-    photo.inert=reveal<.06
-   }
-   const atEnd=mobile?p>=.98&&position>=.978:p===1&&position>.994
-   if(atEnd&&!touching&&!document.hidden){
-    // Show the final frame even on a fast flick. Reversing direction cancels the loop.
-    if(endTimer==null)endTimer=setTimeout(home,mobile?48:145)
-   }else{
-    cancelReturn()
-   }
-   if(position!==p)request()
+   ending(clamp((top-r.top)/(total-reserve)),remaining-reserve)
   })
  }
  // Use the actual tunnel as a scrollable fallback while the texture arrives

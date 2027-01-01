@@ -1,3 +1,4 @@
+import {stickerPhysics} from './sticker-physics.js'
 import {divider} from './divider.js?v=loops1'
 import {drops} from './drop-art.js'
 import {inlineStickers} from './stickers.js?v=explore1'
@@ -52,11 +53,11 @@ function placeStickers(paths,floor,preferredSize){
 }
 // Sample each arc once. The browser interpolates the transforms independently
 // of scroll events, video decoding and the main thread's frame rate.
-function stickerTransform({x,y,scale,rotation,extra},t){
+function stickerTransform({x,y,scale,rotation,extra,lead},t){
  const descent=unit(t/impact)
  const lift=extra?Math.min(62,y*.25)*Math.sin(Math.PI*descent):0
  const lateral=1-(1-descent)**2
- const zoom=(extra?unit(t*5):1)*(1+(scale-1)*lateral)
+ const zoom=(extra?unit(t*(lead?22:5)):1)*(1+(scale-1)*lateral)
  return `translate3d(${x*lateral}px,${y*fall(t)-lift}px,0) rotate(${rotation*lateral}deg) scale(${zoom})`
 }
 const stops=[0,.05,.1,.15,.2,.26,.32,.38,.44,.5,.55,.6,.64,.68,.72,.76,.8,.84,.88,.91,.94,.97,1]
@@ -108,6 +109,7 @@ export function setupReading(section,reduced,sounds){
  const slots=[...stage.querySelectorAll('.dropSlot')]
  const line=stage.querySelector('.flourish')
  const replay=stage.querySelector('.replayDrop')
+ const physics=stickerPhysics(stage,line,reduced,sounds)
  replay.onclick=()=>{
   sounds.prepareSound()
   release=0
@@ -124,6 +126,7 @@ export function setupReading(section,reduced,sounds){
   const extras=[...stage.querySelectorAll('.scatter .decal')]
   const starts=slots.map(slot=>slot.getBoundingClientRect())
   const simple=reduced.matches||section.offsetHeight<=stage.offsetHeight
+  physics.clear()
   paths.forEach(path=>path.motion?.cancel())
   destination=null
   lastCursor=undefined
@@ -176,6 +179,7 @@ export function setupReading(section,reduced,sounds){
   const previous=release
   if(simple&&!target)release=0
   if(target!==destination){
+   physics.clear()
    if(target&&!release)sounds.prepareSound()
    moveStickers(paths,release,target,duration,reduced.matches)
    destination=target
@@ -189,6 +193,7 @@ export function setupReading(section,reduced,sounds){
    request()
   }
   replay.hidden=release<1||!target
+  if(!replay.hidden)physics.attach(paths)
   cta.style.opacity=unit((progress-threshold+.06)/.08)
   cta.style.pointerEvents=progress<threshold-.02?'none':''
  }
@@ -216,37 +221,57 @@ export function setupReading(section,reduced,sounds){
 export function setupServiceDrop(section,reduced,sounds){
  const finish=section.nextElementSibling
  const line=finish.querySelector('.serviceLine')
- const button=section.querySelector('.pill')
+ const icons=[...section.querySelectorAll('p .decal')]
+ const physics=stickerPhysics(finish,line,reduced,sounds)
  const stickers=[...finish.querySelectorAll('.scatter .decal')]
  const replay=finish.querySelector('.replayDrop')
  const pitches=[1.24,.98,1.41,1.08,1.33,1.02,1.52]
  let paths=[],frame=0,release=0
 
- // Keep the burst in the open space between the project button and the scribble.
+ // Each service mark launches a matching cutout first, then its own
+ // fan of smaller pieces. Keep their landing zones in the same order.
+ const leaders=icons.map(icon=>stickers.find(art=>art.classList.contains(icon.classList.item(1))))
+ const followers=stickers.filter(art=>!leaders.includes(art))
+ const groups=leaders.map((leader,i)=>[leader,...followers.filter((_,j)=>j%icons.length===i)])
  function measure(){
   if(!section.clientWidth)return
+  physics.clear()
+  paths.forEach(path=>path.motion?.cancel())
   const floor=line.getBoundingClientRect()
   const origin=finish.getBoundingClientRect()
-  const room=floor.top-button.getBoundingClientRect().bottom
-  const size=Math.min(50,Math.max(22,floor.width*.031))
-  paths.forEach(path=>path.motion?.cancel())
-  paths=stickers.map((art,i)=>{
-   const start=floor.left+floor.width*(.14+.72*(i+.5)/stickers.length)
-   const top=floor.top-room*(.63+.11*Math.sin(i*2.3))
-   art.style.width=art.style.height=size+'px'
-   art.style.left=start-origin.left-size/2+'px'
-   art.style.top=top-origin.top-size/2+'px'
-   return {art,extra:true,start,top,size,rotation:Math.round(Math.sin(i*1.82)*27),delay:i%pitches.length*waveGap}
+  // Measure the flex row so entrance animation never shifts a launch point.
+  const sources=icons.map(icon=>icon.parentElement.getBoundingClientRect())
+  paths=groups.flatMap((group,i)=>{
+   const r=sources[i]
+   const size=icons[i].clientWidth,start=r.left+size/2,top=r.top+size/2
+   return group.map((art,j)=>{
+    art.style.width=art.style.height=size+'px'
+    art.style.left=start-origin.left-size/2+'px'
+    art.style.top=top-origin.top-size/2+'px'
+    return {art,extra:true,lead:!j,start,top,size,rotation:Math.round(Math.sin((j+i*7)*1.82)*27),
+     delay:(i*2+2*j/(group.length-1))*waveGap}
+   })
   })
-  placeStickers(paths,floor,size)
+  placeStickers(paths,floor,Math.min(50,Math.max(22,floor.width*.031)))
   moveStickers(paths,release,frame?1:release,1150,reduced.matches)
+  if(release===1)physics.attach(paths)
+ }
+ function launch(){
+  if(reduced.matches)return
+  icons.forEach((icon,i)=>{
+   icon.animate([{transform:'scale(1)'},{transform:'scale(.78)',offset:.3},
+    {transform:'scale(1.23) rotate(-8deg)',offset:.57},{transform:'scale(1)'}],
+    {duration:310,delay:i*2*waveGap*1150,easing:'ease-out'})
+  })
  }
  function settle(value){
+  physics.clear()
   cancelAnimationFrame(frame)
   frame=0
   release=value
   replay.hidden=!value
   moveStickers(paths,value,value)
+  if(value)physics.attach(paths)
  }
  function update(){
   const floor=line.getBoundingClientRect()
@@ -254,7 +279,8 @@ export function setupServiceDrop(section,reduced,sounds){
   if(document.hidden)return settle(0)
   if(floor.bottom<=0)return settle(1)
   if(frame||release===1)return
-  if(!paths.length)measure()
+  measure()
+  launch()
   moveStickers(paths,0,1,1150,reduced.matches)
   sounds.prepareSound()
   const start=performance.now()
@@ -263,7 +289,7 @@ export function setupServiceDrop(section,reduced,sounds){
    release=unit((now-start)/1150)
    impacts(line,sounds,pitches,previous,release)
    frame=release<1?requestAnimationFrame(tick):0
-   if(!frame)replay.hidden=false
+   if(!frame){replay.hidden=false;physics.attach(paths)}
   }
   frame=requestAnimationFrame(tick)
  }
@@ -276,7 +302,6 @@ export function setupServiceDrop(section,reduced,sounds){
  reduced.addEventListener('change',update)
  document.addEventListener('visibilitychange',update)
 
- const icons=[...section.querySelectorAll('p .decal')]
  const entrance=new IntersectionObserver(entries=>{
   entries.forEach(({target,isIntersecting,boundingClientRect})=>{
    if(!isIntersecting||reduced.matches||boundingClientRect.top<0)return

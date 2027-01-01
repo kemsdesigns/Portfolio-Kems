@@ -145,7 +145,7 @@ export function splitView(home,reduced){
  function sync(){
   if(native)return
   previous=undefined
-  position=scrollY
+  position=scene.classList.contains('closing-loop')?0:scrollY
   paint(position)
  }
  function draw(){
@@ -154,7 +154,7 @@ export function splitView(home,reduced){
  function update(time){
   frame=0
   if(home.hidden)return
-  const target=scrollY
+  const target=scene.classList.contains('closing-loop')?0:scrollY
   const delta=target-position
   const dt=Math.min(32,time-lastTime)
   lastTime=time
@@ -189,5 +189,5 @@ export function splitView(home,reduced){
  reduced.addEventListener('change',measure)
  measure()
  document.fonts.ready.then(measure)
- return {draw,sync,get native(){return native},get dock(){return dock}}
+ return {draw,sync,get looping(){return scene.classList.contains('closing-loop')},get native(){return native},get dock(){return dock}}
 }

@@ -33,7 +33,7 @@ header .pill.contact,.pill.dark,.conversation form button,.suggestions button:fi
 .build svg{width:16px;height:16px;vertical-align:middle}
 #method p{max-width:590px;margin:16px 0;font-size:19px}
 #method .pill{margin-top:8px}
-#after{height:620svh;margin-top:50px;background:var(--paper)}
+#after{height:620svh;margin-top:50px}
 #after canvas{position:sticky;top:var(--header);display:block;width:100%;height:calc(100svh - var(--header))}
 .keyboard{padding:4vw 2vw;background:#29242b;border-radius:22px;width:min(780px,94vw)}
 .keyboard div{display:flex;justify-content:center;gap:.5vw;margin-bottom:12px}
@@ -205,14 +205,16 @@ header{padding-inline:calc((100% - var(--folio))/2);border-bottom:1px solid var(
 /* The profile returns before the scroll position wraps. The tunnel print
    stays above the returning text until both portraits are aligned. */
 #journey.flow.closing-loop{height:var(--board-space);overflow-anchor:none}
-.flow.closing-loop .pinboard{
+#journey.flow.closing-loop .pinboard{transform:translateY(var(--board-y,0px))}
+#journey.closing-loop .pinboard{
  position:fixed;inset:var(--header) 0 auto;z-index:4;pointer-events:none;
 }
-.flow.closing-loop .pinboard :is(a,button,span){pointer-events:none!important}
-#landing .flow.closing-loop .pinboard>:is(.decal,.introLine,.works),
-#landing .flow.closing-loop #hello .elsewhere{opacity:var(--detail-in)}
-#landing .flow.closing-loop #hello>:is(h1,.role,.introCopy),
-#landing .flow.closing-loop #hello .portrait span{opacity:var(--copy-in);transition:none}
-#landing .flow.closing-loop #hello .snapshot{opacity:var(--portrait-in)}
+#journey.closing-loop .pinboard :is(a,button,span){pointer-events:none!important}
+#landing .flow.closing-loop .pinboard>.works,
+#landing .closing-loop .pinboard>:is(.decal,.introLine),
+#landing .closing-loop #hello .elsewhere{opacity:var(--detail-in)!important}
+#landing .closing-loop #hello>:is(h1,.role,.introCopy),
+#landing .closing-loop #hello .portrait span{opacity:var(--copy-in)!important;transition:none}
+#landing .closing-loop #hello .snapshot{opacity:var(--portrait-in)!important}
 #journey.closing-loop~#after .endFrame{z-index:5;pointer-events:none}
 #journey.closing-loop~#after .returnPhoto:not([inert]){pointer-events:auto}

@@ -1,9 +1,9 @@
 import {divider} from './divider.js?v=loops1'
 import {closing,setupClosing} from './closing.js?v=phone2'
-import {setupSections} from './sections.js?v=touch4'
+import {setupSections} from './sections.js?v=loop11'
 import {setupGallery} from './gallery.js?v=phone3'
-import {interlude,setupReading,setupServiceDrop} from './interlude.js?v=phone3'
-import {encore} from './encore.js?v=loop10'
+import {interlude,setupReading,setupServiceDrop} from './interlude.js?v=loop11'
+import {encore} from './encore.js?v=loop11'
 import {companyLink} from './about.js?v=phone2'
 import {render,projects,stories,disposeChapters} from './pages.js?v=phone2'
 const $=s=>document.querySelector(s)
@@ -13,7 +13,7 @@ document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.i
 const landing=$('#landing'),page=$('#page'),menu=$('#menu'),box=$('#lightbox')
 const sectionLinks=[...document.querySelectorAll('nav a,.contact')]
 import {stickers} from './stickers.js?v=explore1'
-import {splitView} from './split.js?v=loop10'
+import {splitView} from './split.js?v=loop11'
 import {setupChat} from './ask.js?v=phone2'
 import {projectStrip,setupCoverMotion} from './work.js?v=phone2'
 
@@ -104,7 +104,7 @@ function track(){
  if(landing.hidden)return
  split.draw()
  sections.track()
- active(scrollY>=split.dock*.7?'work':'hello')
+ active(!split.looping&&scrollY>=split.dock*.7?'work':'hello')
  refreshEncore()
 }
 window.addEventListener('scroll',track,{passive:true})

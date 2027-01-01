@@ -44,9 +44,14 @@
  .invite svg{transition:none}
 }
 
-.replayDrop{position:absolute;bottom:2svh;inset-inline:0;height:clamp(56px,8svh,90px);width:100%;cursor:pointer;background:none;z-index:2}
+.replayDrop{position:absolute;bottom:2svh;inset-inline:0;height:clamp(56px,8svh,90px);width:100%;cursor:pointer;background:none;z-index:1}
 .replayDrop:focus-visible{outline:2px solid var(--reading-ink);outline-offset:3px}
 @media(pointer:coarse),(max-width:720px){
  :is(.scatter,.dropSlot) .decal{filter:none}
 }
 .serviceFinish .replayDrop{bottom:0;height:64px}
+
+/* Only the stickers themselves capture a drag. Empty line space replays the drop. */
+:is(.scatter,.dropSlot) .decal.loose{pointer-events:all;cursor:grab;touch-action:none;user-select:none}
+.decal.loose>*{pointer-events:none}
+:is(.scatter,.dropSlot) .decal.held{cursor:grabbing;z-index:4}
