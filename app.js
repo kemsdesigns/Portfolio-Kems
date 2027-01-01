@@ -3,7 +3,7 @@ import {closing,setupClosing} from './closing.js?v=phone2'
 import {setupSections} from './sections.js?v=touch4'
 import {setupGallery} from './gallery.js?v=phone3'
 import {interlude,setupReading,setupServiceDrop} from './interlude.js?v=phone3'
-import {encore} from './encore.js?v=loop9'
+import {encore} from './encore.js?v=loop10'
 import {companyLink} from './about.js?v=phone2'
 import {render,projects,stories,disposeChapters} from './pages.js?v=phone2'
 const $=s=>document.querySelector(s)
@@ -13,7 +13,7 @@ document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.i
 const landing=$('#landing'),page=$('#page'),menu=$('#menu'),box=$('#lightbox')
 const sectionLinks=[...document.querySelectorAll('nav a,.contact')]
 import {stickers} from './stickers.js?v=explore1'
-import {splitView} from './split.js?v=touch4'
+import {splitView} from './split.js?v=loop10'
 import {setupChat} from './ask.js?v=phone2'
 import {projectStrip,setupCoverMotion} from './work.js?v=phone2'
 
@@ -77,7 +77,7 @@ ${closing()}
 `
 import {interactions} from './motion.js?v=phone2'
 const split=splitView(landing,reduced)
-const refreshEncore=encore($('#after'),reduced,split.sync)
+const refreshEncore=encore($('#after'),reduced,split)
 setupCoverMotion(landing)
 const sounds=interactions(landing,box,reduced)
 setupReading($('#why'),reduced,sounds)

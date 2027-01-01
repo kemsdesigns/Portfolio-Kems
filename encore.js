@@ -1,8 +1,63 @@
-export function encore(stage,reduce,syncHero){
+export function encore(stage,reduce,split){
  const canvas=stage.querySelector('canvas')
  const photo=stage.querySelector('.returnPhoto')
  const portrait=document.querySelector('#hello .snapshot')
  photo.append(portrait.querySelector('.portraitPrint').cloneNode(true))
+ const board=portrait.closest('.pinboard')
+ const scene=board.parentElement
+ const clamp=n=>Math.min(1,Math.max(0,n))
+ const ramp=(t,a,b)=>{
+  const x=clamp((t-a)/(b-a))
+  return x*x*(3-2*x)
+ }
+ // Keep the first screen in its own layout. Pin that same screen over the
+ // tunnel for the last part of a phone scroll, reserving its original space.
+ let pinned=false
+ function reserve(){
+  if(!pinned)return
+  scene.style.setProperty('--board-space',board.getBoundingClientRect().height+'px')
+ }
+ new ResizeObserver(reserve).observe(board)
+ function pin(value){
+  if(pinned===value)return
+  pinned=value
+  if(value)reserve()
+  scene.classList.toggle('closing-loop',value)
+  if(!value){
+   for(const name of ['--board-space','--copy-in','--detail-in','--portrait-in']){
+    scene.style.removeProperty(name)
+   }
+  }
+ }
+ function mobileEnding(p){
+  const quiet=reduce.matches
+  const settle=ramp(p,.78,.941)
+  const fade=quiet?ramp(p,.21,.58):ramp(p,.708,.79)
+  const copy=quiet?ramp(p,.758,.955):ramp(p,.917,.976)
+  const swap=quiet?ramp(p,.67,.81):ramp(p,.941,.958)
+  pin(p>(quiet ? .64 : .78))
+  if(fade<1)render(quiet ? .12*ramp(p,0,.55) : clamp(p/.805))
+  canvas.style.opacity=String(1-fade)
+  // Keep the portrait centered until it clears the rim. Its destination
+  // comes from the live profile, including the current font and toolbar sizes.
+  const visible=quiet?ramp(p,.34,.55):ramp(p,.61,.69)
+  let dx=0,dy=0,scale=quiet?1:.04+.96*ramp(p,.61,.78)
+  if(pinned){
+   if(!quiet){
+    const slot=portrait.getBoundingClientRect()
+    const frameBox=canvas.parentElement.getBoundingClientRect()
+    dx=(slot.left+slot.width/2-frameBox.left-frameBox.width/2)*settle
+    dy=(slot.top+slot.height/2-frameBox.top-frameBox.height/2)*settle
+    scale+=(slot.width/photo.offsetWidth-1)*settle
+   }
+   scene.style.setProperty('--copy-in',String(copy))
+   scene.style.setProperty('--detail-in',String(quiet?ramp(p,.64,.85):ramp(p,.835,.945)))
+   scene.style.setProperty('--portrait-in',String(quiet?ramp(p,.68,.84):swap))
+  }
+  photo.style.transform='translate(-50%,-50%) translate3d('+dx+'px,'+dy+'px,0) scale('+scale+')'
+  photo.style.opacity=String(visible*(1-swap))
+  photo.inert=visible<.1||swap>.8
+ }
  let endTimer,touching=false,lastLift=-Infinity
  function cancelReturn(){
   clearTimeout(endTimer)
@@ -45,16 +100,17 @@ export function encore(stage,reduce,syncHero){
  function home(){
   cancelReturn()
   if(document.hidden||stage.closest('[hidden]')||stage.getBoundingClientRect().top>innerHeight)return
+  const matched=pinned&&position>=.975
   const from=photo.getBoundingClientRect()
   endFlick()
   history.replaceState(null,'','#/')
+  pin(false)
   window.scrollTo({top:0,behavior:'instant'})
   // Restore the pinned desktop layout before measuring the landing spot.
-  syncHero()
+  split.sync()
   position=undefined
   document.querySelector('#content').focus({preventScroll:true})
-  if(reduce.matches)return
-  const board=portrait.closest('.pinboard')
+  if(matched||reduce.matches)return
   // The last image in the tunnel and the draggable portrait are the same print.
   // Carry it to the first screen while the surrounding copy comes back in.
   const to=portrait.getBoundingClientRect()
@@ -80,6 +136,7 @@ export function encore(stage,reduce,syncHero){
  const lazy=new IntersectionObserver(([e])=>{
   active=e.isIntersecting
   if(!active){
+   pin(false)
    position=undefined
    cancelReturn()
   }
@@ -105,14 +162,20 @@ export function encore(stage,reduce,syncHero){
    const remaining=root.scrollHeight-root.clientHeight-scrollY
    const travel=Math.max(1,remaining+top-r.top)
    const p=remaining<=3?1:Math.max(0,1-remaining/travel)
-   const dt=Math.min(80,time-lastTime)
+   const dt=lastTime==null?16:Math.min(80,time-lastTime)
    lastTime=time
    if(position==null)position=Math.min(p,.78)
    const delta=p-position
-   if(Math.abs(delta)<.0001||reduce.matches)position=p
-   else position+=Math.min(delta*(1-Math.exp(-dt/54)),dt/640)
+   const mobile=split.native
+   if(!mobile)pin(false)
+   if(Math.abs(delta)<.0001||reduce.matches||p===0)position=p
+   else{
+    const duration=mobile&&position>.72?2300:640
+    position+=Math.min(delta*(1-Math.exp(-dt/54)),dt/duration)
+   }
    const reveal=Math.min(1,Math.max(0,(position-.76)/.204))
-   if(reduce.matches){
+   if(mobile)mobileEnding(position)
+   else if(reduce.matches){
     // A scroll-linked dissolve keeps the return reachable without a camera dive.
     const fade=Math.min(1,Math.max(0,(p-.18)/.65))
     render(0)
@@ -127,9 +190,10 @@ export function encore(stage,reduce,syncHero){
     photo.style.transform='translate(-50%,-50%) scale('+(.05+.95*reveal*reveal)+')'
     photo.inert=reveal<.06
    }
-   if(p===1&&position>.994&&!touching&&!document.hidden){
+   const atEnd=mobile?p>=.98&&position>=.978:p===1&&position>.994
+   if(atEnd&&!touching&&!document.hidden){
     // Show the final frame even on a fast flick. Reversing direction cancels the loop.
-    if(endTimer==null)endTimer=setTimeout(home,145)
+    if(endTimer==null)endTimer=setTimeout(home,mobile?48:145)
    }else{
     cancelReturn()
    }
@@ -203,12 +267,12 @@ export function encore(stage,reduce,syncHero){
     float drop=smoothstep(.02,.43,p);
     // On tall screens, approach from above and keep the vanishing point in view.
     float portrait=1.-smoothstep(.68,1.05,aspect);
-    fly=mix(fly,.84+.16*fly,portrait);
-    drop=mix(drop,.26+.74*drop,portrait);
+    fly=mix(fly,.22+.78*fly,portrait);
+    drop=mix(drop,.04+.96*drop,portrait);
     float y=2.85-drop*3.45-dive*17.9;
     float z=4.65*(1.-fly);
     vec3 pos=point;
-    float turn=(1.-smoothstep(.65,.83,p))*(1.-.8*portrait);
+    float turn=(1.-smoothstep(.65,.83,p))*(1.-.6*portrait);
     pos.xz+=bend(pos.y)*turn;
     pos-=vec3(0.,y,z);
     pos.xz-=bend(y)*turn;

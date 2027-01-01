@@ -47,7 +47,7 @@ export function splitView(home,reduced){
    decals.forEach((el,i)=>{
     move(el,edge-width-(2-i)*width*1.2,middle-width/2,1,[13,-12,9][i])
    })
-   dock=works.getBoundingClientRect().top+scrollY-document.querySelector('header').offsetHeight
+   dock=scene.getBoundingClientRect().top+scrollY+works.offsetTop-document.querySelector('header').offsetHeight
    return
   }
   const w=pin.clientWidth,h=pin.clientHeight

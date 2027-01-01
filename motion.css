@@ -201,3 +201,18 @@ header{padding-inline:calc((100% - var(--folio))/2);border-bottom:1px solid var(
 @media(max-width:700px) and (prefers-reduced-motion:no-preference){
  #after{height:425svh}
 }
+
+/* The profile returns before the scroll position wraps. The tunnel print
+   stays above the returning text until both portraits are aligned. */
+#journey.flow.closing-loop{height:var(--board-space);overflow-anchor:none}
+.flow.closing-loop .pinboard{
+ position:fixed;inset:var(--header) 0 auto;z-index:4;pointer-events:none;
+}
+.flow.closing-loop .pinboard :is(a,button,span){pointer-events:none!important}
+#landing .flow.closing-loop .pinboard>:is(.decal,.introLine,.works),
+#landing .flow.closing-loop #hello .elsewhere{opacity:var(--detail-in)}
+#landing .flow.closing-loop #hello>:is(h1,.role,.introCopy),
+#landing .flow.closing-loop #hello .portrait span{opacity:var(--copy-in);transition:none}
+#landing .flow.closing-loop #hello .snapshot{opacity:var(--portrait-in)}
+#journey.closing-loop~#after .endFrame{z-index:5;pointer-events:none}
+#journey.closing-loop~#after .returnPhoto:not([inert]){pointer-events:auto}
