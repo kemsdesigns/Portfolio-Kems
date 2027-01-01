@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
+if(location.hash==='#explorations/web'){
+ for(const slug of ['rally','workspace']){
+  const poster=document.createElement('link')
+  poster.rel='preload'
+  poster.as='image'
+  poster.fetchPriority='high'
+  poster.href='assets/landings/web-'+slug+'.webp'
+  document.head.append(poster)
+ }
+}
 if(location.hash==='#encore'){
  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches
  for(const asset of quiet?['still']:['atlas','still']){
@@ -64,4 +74,4 @@ if(location.hash==='#encore'){
 <div id="page" hidden></div>
 </main>
 <dialog id="lightbox"><button aria-label="Close" class="close">×</button><div></div></dialog>
-<script type="module" src="app.js?v=web1"></script></body></html>
+<script type="module" src="app.js?v=web2"></script></body></html>

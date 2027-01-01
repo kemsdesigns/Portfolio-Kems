@@ -1,4 +1,4 @@
-import {gridImage,prepareImages} from './grid-media.js?v=phone2'
+import {gridImage,prepareImages} from './grid-media.js?v=web2'
 import {divider} from './divider.js?v=loops1'
 import {posterRow,setupPosters} from './poster-row.js?v=phone2'
 import {artwork} from './gallery-data.js?v=web1'
@@ -148,6 +148,8 @@ export function setupGallery(section,reduced){
   grid.querySelectorAll('video').forEach(release)
   visible.clear()
   grid.replaceChildren()
+  // Avoid downloading several rows while the first two films are starting.
+  const openingWeb=dock.querySelector('[aria-pressed=true]').textContent==='Web'
   for(const [n,project] of filtered.entries()){
    const {title,description,category,images,video}=project
    const button=document.createElement('button')
@@ -156,7 +158,7 @@ export function setupGallery(section,reduced){
    button.style.setProperty('--backdrop',project.background)
    if(project.previewRatio)button.style.setProperty('--preview-ratio',project.previewRatio)
    button.dataset.category=category
-   button.innerHTML=`<span class="pieceImage">${gridImage(images[0])}</span>
+   button.innerHTML=`<span class="pieceImage">${gridImage(images[0],'',openingWeb&&n<2,n>=2)}</span>
     <span class="pieceTitle"></span>
     <span class="pieceLabel"></span>`
    button.querySelector('.pieceTitle').textContent=title
@@ -212,7 +214,7 @@ export function setupGallery(section,reduced){
   stage.replaceChildren(media)
   if(video){
    media.controls=media.playsInline=media.loop=media.muted=true
-   media.poster=grid.querySelectorAll('.pieceImage img')[selected].src
+   media.poster=images[0]
    media.setAttribute('aria-label',title)
    media.src=video
    media.onerror=()=>{
@@ -225,7 +227,7 @@ export function setupGallery(section,reduced){
    media.alt=title
    const src=images[frame]
    const thumb=[...section.querySelectorAll('img[data-original]')].find(img=>img.dataset.original===src)
-   if(thumb)media.src=thumb.currentSrc||thumb.src
+   if(thumb?.hasAttribute('src'))media.src=thumb.currentSrc||thumb.src
    const full=new Image()
    full.src=src
    full.decode().then(()=>{if(media.isConnected)media.src=src}).catch(()=>{

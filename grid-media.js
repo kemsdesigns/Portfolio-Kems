@@ -1,8 +1,8 @@
 // Use the artwork directly, including on a slow connection. The very large
 // email screenshot has a 2560px copy for display and opens at full resolution.
-export function gridImage(original,alt='',first=false){
+export function gridImage(original,alt='',first=false,defer=false){
  const src=original==='assets/gopaddi/email-dashboard.png'?'assets/grid/study-email-dashboard.webp':original
- return `<img alt="${alt}" decoding="async" data-original="${original}" src="${src}" ${first?'fetchpriority="high"':'loading="lazy"'}>`
+ return `<img alt="${alt}" decoding="async" data-original="${original}" ${defer?'data-src':'src'}="${src}" ${first?'fetchpriority="high"':'loading="lazy"'}>`
 }
 
 // Native lazy loading can wait for the exact edge of a clipped or moving
@@ -14,10 +14,16 @@ export function prepareImages(root){
    if(!isIntersecting)continue
    observer.unobserve(target)
    for(const card of [target,target.nextElementSibling]){
-    card?.querySelectorAll('img[loading="lazy"]').forEach(img=>{img.loading='eager'})
+    card?.querySelectorAll('img[loading="lazy"]').forEach(img=>{
+     if(img.dataset.src){
+      img.src=img.dataset.src
+      delete img.dataset.src
+     }
+     img.loading='eager'
+    })
    }
   }
- },{rootMargin:'850px 520px'})
+ },{rootMargin:root.matches('.artGrid')?'340px 0px':'850px 520px'})
  cards.forEach(card=>observer.observe(card))
  return ()=>observer.disconnect()
 }
