@@ -23,7 +23,7 @@ export function prepareSound(event){
  }
  return audio
 }
-for(const event of ['pointerdown','pointerup','touchend','keydown','click']){
+for(const event of ['pointerdown','pointerup','touchstart','touchend','keydown','click']){
  window.addEventListener(event,prepareSound,{passive:true,capture:true})
 }
 function restore(event){
@@ -54,7 +54,7 @@ export async function playSample(sample,rate,volume,delay=0){
  const deadline=performance.now()+160
  const buffer=typeof sample==='string'?await loadSample(sample):sample
  if(!buffer)return
- if(audio.state!=='running'&&navigator.userActivation?.hasBeenActive)await resuming
+ if(audio.state!=='running'&&navigator.userActivation?.hasBeenActive!==false)await resuming
  if(audio.state!=='running'||document.hidden||performance.now()>deadline)return
  const source=audio.createBufferSource(),level=audio.createGain()
  source.buffer=buffer

@@ -1,11 +1,11 @@
 import {divider} from './divider.js?v=loops1'
-import {closing,setupClosing} from './closing.js?v=sound1'
+import {closing,setupClosing} from './closing.js?v=phone2'
 import {setupSections} from './sections.js?v=touch4'
-import {setupGallery} from './gallery.js?v=media2'
-import {interlude,setupReading,setupServiceDrop} from './interlude.js?v=media2'
+import {setupGallery} from './gallery.js?v=phone2'
+import {interlude,setupReading,setupServiceDrop} from './interlude.js?v=phone2'
 import {encore} from './encore.js?v=press7'
-import {companyLink} from './about.js?v=sound1'
-import {render,projects,stories,disposeChapters} from './pages.js?v=sound1'
+import {companyLink} from './about.js?v=phone2'
+import {render,projects,stories,disposeChapters} from './pages.js?v=phone2'
 const $=s=>document.querySelector(s)
 const paths={arrow:'M5 19 19 5M5 5h14v14',right:'M3 12h18m-7-7 7 7-7 7',menu:'M3 8h18M3 16h18',down:'M12 3v18m-7-7 7 7 7-7',download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',pause:'M8 5v14m8-14v14',play:'M6 4v16l13-8z'}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
@@ -14,8 +14,8 @@ const landing=$('#landing'),page=$('#page'),menu=$('#menu'),box=$('#lightbox')
 const sectionLinks=[...document.querySelectorAll('nav a,.contact')]
 import {stickers} from './stickers.js?v=explore1'
 import {splitView} from './split.js?v=touch4'
-import {setupChat} from './ask.js?v=sound1'
-import {projectStrip,setupCoverMotion} from './work.js?v=media2'
+import {setupChat} from './ask.js?v=phone2'
+import {projectStrip,setupCoverMotion} from './work.js?v=phone2'
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 // Retry interrupted local or network transfers without blocking the rest of the page.
@@ -75,7 +75,7 @@ ${interlude(icon)}
 ${closing()}
 <div id="after"><div class="endFrame"><canvas aria-label="A tunnel of Esther’s designs"></canvas><a href="#/" aria-label="Return to the top" class="returnPhoto"><img src="assets/kemi-small.jpeg" alt="Esther Omosehin Oluwakemi"></a></div></div>
 `
-import {interactions} from './motion.js?v=sound1'
+import {interactions} from './motion.js?v=phone2'
 const refreshEncore=encore($('#after'),reduced)
 const split=splitView(landing,reduced)
 setupCoverMotion(landing)

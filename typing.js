@@ -1,4 +1,4 @@
-import {loadSample,playSample} from './sound.js?v=sound1'
+import {loadSample,playSample} from './sound.js?v=phone2'
 const words='pixel serif paper shape glyph frame click blush space curve spark draft stamp type ink touch font shift bloom press print color sketch keys'.split(' ')
 
 // Reuse the mechanical strikes from the typewriter film. Separate voices let
@@ -21,10 +21,10 @@ export function setupGame(panel,reduced){
   if(!entry.isIntersecting)return
   lazy.disconnect()
   sound??=pressSounds()
-  import('./typewriter.js?v=candy2').then(async ({typewriter})=>{
+  import('./typewriter.js?v=phone2').then(async ({typewriter})=>{
    machine=await typewriter(canvas,reduced)
-  }).catch(()=>canvas.classList.add('still'))
- },{rootMargin:'480px'})
+  }).catch(()=>canvas.classList.remove('ready'))
+ },{rootMargin:'1500px'})
  lazy.observe(panel)
  function show(){
   const word=deck[round]

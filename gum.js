@@ -1,4 +1,4 @@
-import {prepareSound,playSample} from './sound.js?v=sound1'
+import {prepareSound,playSample} from './sound.js?v=phone2'
 // Only a fresh visit to Home gets the intro. Keep shared project links instant.
 ;(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -13,9 +13,10 @@ import {prepareSound,playSample} from './sound.js?v=sound1'
  const options={signal:events.signal}
  // Short, damped slaps with a softer sticky tail. Never queue a backlog
  // of early hits if the browser waits for a gesture to allow sound.
- const audio=!reduced.matches&&prepareSound()
  let slap
- if(audio){
+ function makeSlap(){
+  const audio=prepareSound()
+  if(!audio||slap)return
   const hz=audio.sampleRate
   slap=audio.createBuffer(1,Math.ceil(.14*hz),hz)
   const data=slap.getChannelData(0)
@@ -28,8 +29,29 @@ import {prepareSound,playSample} from './sound.js?v=sound1'
    data[i]=Math.min(1,i/(hz*.001))*(.46*thump*Math.exp(-t*43)+noise*(1.25*Math.exp(-t*63)+.32*tail))
   }
  }
+ makeSlap()
  function playHit(size,delay){
-  if(slap&&!reduced.matches)playSample(slap,1.29-size*.012+Math.random()*.08,.22+size*.008,delay)
+  if(!slap)makeSlap()
+  if(slap)playSample(slap,1.29-size*.012+Math.random()*.08,.47+size*.009,delay)
+ }
+ // A fresh browser may need a gesture before the first audible hit.
+ // Let a tap anywhere on the blocked intro unlock the rest of the sequence.
+ let locked=false
+ const hint=document.createElement('span')
+ hint.className='gumSound'
+ hint.textContent=matchMedia('(pointer:coarse)').matches?'Tap for sound':'Click for sound'
+ const promptTimer=setTimeout(()=>{
+  const audio=prepareSound()
+  if(!audio||audio.state==='running')return
+  locked=true
+  screen.append(hint)
+  screen.setAttribute('aria-label',hint.textContent)
+ },180)
+ function unlock(){
+  if(!locked)return
+  locked=false
+  hint.remove()
+  screen.setAttribute('aria-label','Skip intro')
  }
  // Position the hits around the type. On phones the long axis runs vertically.
  const hits=[
@@ -78,12 +100,13 @@ import {prepareSound,playSample} from './sound.js?v=sound1'
   screen.insertBefore(piece,screen.querySelector('.gumReadout'))
   pieces[i]=piece
   hit++
-  playHit(size,.14)
+  playHit(size,reduced.matches ? .025 : .14)
   // Continue hitting the glass while a slow resource is still pending.
   nextHit=now+(complete===tasks.length?72:104)+(hit%3)*6
  }
  function remove(){
   clearTimeout(timeout)
+  clearTimeout(promptTimer)
   cancelAnimationFrame(frame)
   events.abort()
   screen.remove()
@@ -98,17 +121,14 @@ import {prepareSound,playSample} from './sound.js?v=sound1'
  function tick(now){
   const ready=complete===tasks.length
   if(shapes.length){
-   if(reduced.matches){
-    // A still composition for people who turn off motion on their phones.
-    while(hit<8)splat(now)
-   }else if(now>=nextHit&&(!ready||hit<hits.length))splat(now)
+   if(now>=nextHit&&(!ready||hit<hits.length))splat(now)
   }
   const delta=previous?Math.min(now-previous,80):0
   previous=now
   // A fast cached page can finish before the first image decodes on a phone.
   // Keep the percentage in step with the visible splats as well as the assets.
-  const target=100*Math.min(complete/tasks.length,reduced.matches||failed===6?1:(hit+1)/18)
-  shown=Math.min(target,shown+delta*(reduced.matches ? .24:.052))
+  const target=100*Math.min(complete/tasks.length,failed===6?1:(hit+1)/18)
+  shown=Math.min(target,shown+delta*.046)
   number.textContent=Math.floor(shown)
   if(!ready||shown<100){
    frame=requestAnimationFrame(tick)
@@ -125,13 +145,20 @@ import {prepareSound,playSample} from './sound.js?v=sound1'
  // Tapping the gum unlocks sound on phones without ending the sequence.
  // The background and keyboard shortcuts still skip it.
  screen.onclick=e=>{
-  if(reduced.matches||ending||!e.target.closest('.gumPiece'))return skip()
+  if(locked){
+   unlock()
+   playHit(30,0)
+   return
+  }
+  if(ending||!e.target.closest('.gumPiece'))return skip()
+  if(reduced.matches)return playHit(30,0)
   const piece=e.target
   piece.animate([{scale:'1'},{scale:'1.13 .86',offset:.28},{scale:'.97 1.06',offset:.63},{scale:'1'}],{duration:260})
   playHit(30,0)
  }
  window.addEventListener('keydown',e=>{
   if(e.key==='Tab'){remove();return}
+  if(locked&&['Enter',' '].includes(e.key)){e.preventDefault();unlock();playHit(30,0);return}
   if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();skip()}
  },options)
  window.addEventListener('hashchange',remove,options)

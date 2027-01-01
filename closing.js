@@ -1,6 +1,6 @@
-import {playSample} from './sound.js?v=sound1'
+import {playSample} from './sound.js?v=phone2'
 import {decal,print} from './stickers.js?v=explore1'
-import {setupGame} from './typing.js?v=sound1'
+import {setupGame} from './typing.js?v=phone2'
 
 // Each mark goes through the same die-cut, bevel and halftone as the hero.
 const disc='M62 10a48 48 0 1 0 .01 0Z'
@@ -62,6 +62,7 @@ export function closing(){
  </section>
  <section id="play" class="typing" aria-label="Typing game">
    <div class="machine">
+    <img class="machinePrint" src="assets/grid/study-typewriter.webp" alt="" width="700" height="490">
     <canvas aria-hidden="true"></canvas>
     <div class="paperText" aria-hidden="true"></div>
     <input type="text" aria-label="Type the word on the paper" aria-describedby="typeStatus" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">

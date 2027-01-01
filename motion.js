@@ -1,4 +1,4 @@
-import {prepareSound,loadSample,playSample} from './sound.js?v=sound1'
+import {prepareSound,loadSample,playSample} from './sound.js?v=phone2'
 export function interactions(home,box,reduce){
  companyPreviews(home)
  const $=s=>home.querySelector(s)
@@ -17,7 +17,7 @@ export function interactions(home,box,reduce){
   voice=null
  }
  function playPull(distance,speed){
-  if(reduce.matches||!stretchBuffer)return
+  if(!stretchBuffer)return
   const context=prepareSound()
   if(context?.state!=='running')return
   if(voice&&voice.source.context!==context)stopPull()
@@ -50,7 +50,7 @@ export function interactions(home,box,reduce){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPull()})
  window.addEventListener('blur',stopPull)
  function pop(distance){
-  if(!reduce.matches)playSample('portrait-pop',1+.06*Math.max(0,1-distance/180),Math.min(.8,.36+distance/320))
+  playSample('portrait-pop',1+.06*Math.max(0,1-distance/180),Math.min(.8,.36+distance/320))
  }
  const portrait=photo.parentElement, band=$('.tether'), anchor=$('.pullMark')
  let start,dragged,frame,dx=0,dy=0
@@ -108,12 +108,17 @@ export function interactions(home,box,reduce){
   const {left,right,top,bottom,scale,x:startX,y:startY}=start
   start=null
   stopPull()
-  if(reduce.matches||(!dx&&!dy))return stretch(0,0)
+  if(!dx&&!dy)return stretch(0,0)
   const x=dx,y=dy
   const distance=Math.hypot(x,y)
   let playOnce=dragged&&distance>8&&e.type==='pointerup'&&
    Math.hypot(e.clientX-startX,e.clientY-startY)>5
   if(playOnce)prepareSound()
+  if(reduce.matches){
+   stretch(0,0)
+   if(playOnce)pop(distance)
+   return
+  }
   let begin
   frame=requestAnimationFrame(function recoil(time){
    begin??=time
@@ -138,7 +143,7 @@ export function interactions(home,box,reduce){
   box.querySelector('div').innerHTML='<img class="fullPhoto" src="assets/kemi.jpeg" alt="Esther Omosehin Oluwakemi">'
   box.showModal()
  }
- return {prepareSound,playDrop:(rate,volume)=>{if(!reduce.matches)playSample('candy-drop',rate,volume)}}
+ return {prepareSound,playDrop:(rate,volume)=>{playSample('candy-drop',rate,volume)}}
 }
 
 // Keep the preview outside the transformed, clipped intro as it moves.

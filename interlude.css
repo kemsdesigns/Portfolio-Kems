@@ -49,3 +49,4 @@
 @media(pointer:coarse),(max-width:720px){
  :is(.scatter,.dropSlot) .decal{filter:none}
 }
+.serviceFinish .replayDrop{bottom:0;height:64px}

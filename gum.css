@@ -32,5 +32,7 @@
  #gumIntro .gumPiece:nth-child(n){filter:none}
 }
 @media(prefers-reduced-motion:reduce){
- #gumIntro .gumPiece{animation:none;opacity:1}
+ #gumIntro .gumPiece{animation:soft-hit .16s ease-out both}
+ @keyframes soft-hit{from{opacity:0}to{opacity:1}}
 }
+.gumSound{position:absolute;bottom:max(8%,env(safe-area-inset-bottom));background:var(--paper);color:var(--ink);font:500 14px/1.4 Aeonik,sans-serif;border-radius:18px;padding:6px 14px;box-shadow:0 1px 10px #0002}

@@ -1,4 +1,4 @@
-import {gridImage,prepareImages} from './grid-media.js?v=2'
+import {gridImage,prepareImages} from './grid-media.js?v=phone2'
 export function posterRow(icon,graphics){
  const images=graphics.flatMap(p=>p.images.map((src,i)=>({src,alt:p.captions[i],ratio:p.ratio,brand:p.brand,credit:p.credit})))
  return `<section id="graphics" aria-labelledby="graphics-title">

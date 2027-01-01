@@ -1,6 +1,6 @@
 import {withLogos} from './tools.js?v=press7'
 import {decal} from './stickers.js?v=explore1'
-import {signature} from './closing.js?v=sound1'
+import {signature} from './closing.js?v=phone2'
 
 const companies={
  THOQ:['proofpage','proof.svg'],

@@ -1,6 +1,6 @@
-import {gridImage,prepareImages} from './grid-media.js?v=2'
+import {gridImage,prepareImages} from './grid-media.js?v=phone2'
 import {divider} from './divider.js?v=loops1'
-import {posterRow,setupPosters} from './poster-row.js?v=media2'
+import {posterRow,setupPosters} from './poster-row.js?v=phone2'
 import {artwork} from './gallery-data.js?v=candy2'
 import {decal,inlineStickers} from './stickers.js?v=explore1'
 import {drops} from './drop-art.js'
@@ -46,9 +46,10 @@ export function gallery(icon){
   <p>${decal('petal','collab')}<span><strong>Visual design.</strong> I turn a product demo or a launch brief into landing pages, illustrations and campaign graphics.</span></p>
   <a class="pill dark" href="#/contact">Tell me about your project ${icon('arrow')}</a>
  </section>
- <div class="serviceFinish" aria-hidden="true">
-  <div class="scatter">${serviceStickers}</div>
+ <div class="serviceFinish">
+  <div class="scatter" aria-hidden="true">${serviceStickers}</div>
   ${divider('serviceLine')}
+  <button class="replayDrop" aria-label="Replay the service stickers" hidden></button>
  </div>`
 }
 
@@ -71,7 +72,7 @@ export function setupGallery(section,reduced){
   movie.classList.remove('started')
  }
  function sync(movie){
-  if(!visible.has(movie)||!movie.isConnected||reduced.matches||viewer.open||document.hidden){
+  if(!visible.has(movie)||!movie.isConnected||viewer.open||document.hidden){
    movie.pause()
    // Pausing by itself can leave a large download running. Only retain
    // nearby clips that have already buffered to the end.
@@ -79,6 +80,9 @@ export function setupGallery(section,reduced){
    if(!loaded.length||loaded.end(loaded.length-1)<movie.duration-.1)release(movie)
    return
   }
+  // Reduced motion gets one pass per clip with no continuous loop.
+  movie.loop=!reduced.matches
+  if(reduced.matches&&movie.dataset.played)return
   if(!movie.hasAttribute('src')){
    movie.src='assets/grid/'+movie.dataset.file.split('/').pop()
   }
@@ -104,6 +108,13 @@ export function setupGallery(section,reduced){
  },{rootMargin:'800px 0px'})
  reduced.addEventListener('change',refresh)
  document.addEventListener('visibilitychange',refresh)
+ window.addEventListener('pageshow',refresh)
+ // Retry a visible preview after a trusted gesture on browsers that blocked autoplay.
+ function retry(){
+  for(const movie of visible)if(movie.paused&&!movie.ended)sync(movie)
+ }
+ section.addEventListener('touchend',retry,{passive:true})
+ section.addEventListener('click',retry)
  function render(reset=false){
   previews.disconnect()
   nearby.disconnect()
@@ -129,6 +140,7 @@ export function setupGallery(section,reduced){
     movie.muted=movie.defaultMuted=movie.loop=movie.playsInline=true
     movie.preload='none'
     movie.onplaying=()=>movie.classList.add('started')
+    movie.onended=()=>{movie.dataset.played='yes'}
     movie.onerror=()=>{
      movie.classList.remove('started')
      if(movie.getAttribute('src')?.startsWith('assets/grid/')){

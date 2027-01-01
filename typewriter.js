@@ -5,8 +5,12 @@ const keys=Object.entries(layout.keys)
 
 async function layer(name){
  const img=new Image()
- img.src='assets/letterpress/'+name+'.png?v=candy2'
- await img.decode()
+ img.fetchPriority='high'
+ img.src='assets/letterpress/'+name+'.webp?v=phone2'
+ try{await img.decode()}catch{
+  img.src='assets/letterpress/'+name+'.png?v=candy2'
+  await img.decode()
+ }
  return img
 }
 export async function typewriter(canvas,reduced){
@@ -58,6 +62,7 @@ export async function typewriter(canvas,reduced){
     if(p>=1)pressed.delete(key)
    }
   }else ctx.drawImage(caps,0,0)
+  if(!canvas.classList.contains('ready'))canvas.classList.add('ready')
   if(pressed.size||t<1)request()
  }
  function request(){if(!frame)frame=requestAnimationFrame(draw)}
@@ -67,13 +72,15 @@ export async function typewriter(canvas,reduced){
  }
  function size(){
   if(!canvas.clientWidth)return
-  const ratio=Math.min(2.5,devicePixelRatio||1)
+  const ratio=Math.min(4,devicePixelRatio||1)
   canvas.width=Math.min(W,Math.round(canvas.clientWidth*ratio))
   canvas.height=Math.min(H,Math.round(canvas.clientHeight*ratio))
   ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)
   ctx.imageSmoothingQuality='high'
   request()
  }
+ canvas.addEventListener('contextlost',()=>canvas.classList.remove('ready'))
+ canvas.addEventListener('contextrestored',size)
  new ResizeObserver(size).observe(canvas)
  size()
  return {

@@ -1,7 +1,7 @@
 import {divider} from './divider.js?v=loops1'
 import {drops} from './drop-art.js'
 import {inlineStickers} from './stickers.js?v=explore1'
-import {gallery} from './gallery.js?v=media2'
+import {gallery} from './gallery.js?v=phone2'
 
 const copy='I’m particularly good at seeing how the different parts of a product fit together.* I bring the thinking of a product designer,* the curiosity of someone who loves experimenting,* and the technical ability to build what I imagine.*'
 
@@ -60,7 +60,7 @@ function stickerTransform({x,y,scale,rotation,extra},t){
  return `translate3d(${x*lateral}px,${y*fall(t)-lift}px,0) rotate(${rotation*lateral}deg) scale(${zoom})`
 }
 const stops=[0,.05,.1,.15,.2,.26,.32,.38,.44,.5,.55,.6,.64,.68,.72,.76,.8,.84,.88,.91,.94,.97,1]
-function moveStickers(paths,from,to,duration=0){
+function moveStickers(paths,from,to,duration=0,quiet=false){
  for(const path of paths){
   const {art,delay,slot,extra}=path
   path.motion?.cancel()
@@ -68,6 +68,19 @@ function moveStickers(paths,from,to,duration=0){
   art.style.transform=stickerTransform(path,to)
   if(!extra)slot.style.setProperty('--accent-in',String(to))
   if(!duration||t===to)continue
+  // Reduced motion keeps the artwork near the line. Stagger each landing
+  // at the same instant as its sound, without sweeping across the text.
+  if(quiet){
+   if(to){
+    const end=art.style.transform
+    const hit=delay+flight*impact
+    if(hit>from)path.motion=art.animate([
+     {transform:'translateY(-22px) '+end,opacity:0},
+     {transform:end,opacity:1}
+    ],{delay:Math.max(0,(hit-from)*duration-215),duration:215,fill:'backwards'})
+   }
+   continue
+  }
   const times=stops.filter(n=>to?n>t:n<t)
   if(!to)times.reverse()
   times.unshift(t)
@@ -101,6 +114,7 @@ export function setupReading(section,reduced,sounds){
   destination=null
   request()
  }
+ const phone=matchMedia('(max-width:720px), (pointer:coarse)')
  const cta=stage.querySelector('.invite')
  let frame,active=false,paths=[],release=0,lastTime=0,destination=null,lastCursor
  function measure(){
@@ -146,7 +160,8 @@ export function setupReading(section,reduced,sounds){
   const height=stage.offsetHeight, distance=section.offsetHeight-height
   const simple=reduced.matches||distance<1
   const progress=simple?1:unit((parseFloat(getComputedStyle(stage).top)-section.getBoundingClientRect().top)/distance)
-  const cursor=unit((progress+.045)/.755)*(words.length+2)
+  const threshold=phone.matches ? .54 : .71
+  const cursor=unit((progress+.045)/(threshold+.045))*(words.length+2)
   if(cursor!==lastCursor)words.forEach((word,i)=>{
    const opacity=simple?1:.26+.74*unit((cursor-i)/2)
    word.style.opacity=opacity.toFixed(2)
@@ -154,13 +169,15 @@ export function setupReading(section,reduced,sounds){
   lastCursor=cursor
   // A small dead zone prevents a thumb resting near the trigger from
   // repeatedly reversing the entire drop.
-  const target=progress>=.71?1:progress<.65?0:destination??0
-  const duration=target?1460:480
+  const floor=line.getBoundingClientRect()
+  const target=simple?Number(floor.top<innerHeight-8):
+   progress>=threshold?1:progress<threshold-.07?0:destination??0
+  const duration=target?(phone.matches||simple?1150:1460):simple?0:480
   const previous=release
-  if(simple)release=1
+  if(simple&&!target)release=0
   if(target!==destination){
-   if(target&&!release&&!simple)sounds.prepareSound()
-   moveStickers(paths,release,target,simple?0:duration)
+   if(target&&!release)sounds.prepareSound()
+   moveStickers(paths,release,target,duration,reduced.matches)
    destination=target
    lastTime=time
   }
@@ -171,9 +188,9 @@ export function setupReading(section,reduced,sounds){
    impacts(line,sounds,rates,previous,release)
    request()
   }
-  replay.hidden=simple||release<1||!target
-  cta.style.opacity=unit((progress-.65)/.08)
-  cta.style.pointerEvents=progress<.69?'none':''
+  replay.hidden=release<1||!target
+  cta.style.opacity=unit((progress-threshold+.06)/.08)
+  cta.style.pointerEvents=progress<threshold-.02?'none':''
  }
  // Keep Contact me reachable when someone tabs through the project list.
  cta.addEventListener('focus',()=>{
@@ -201,6 +218,7 @@ export function setupServiceDrop(section,reduced,sounds){
  const line=finish.querySelector('.serviceLine')
  const button=section.querySelector('.pill')
  const stickers=[...finish.querySelectorAll('.scatter .decal')]
+ const replay=finish.querySelector('.replayDrop')
  const pitches=[1.24,.98,1.41,1.08,1.33,1.02,1.52]
  let paths=[],frame=0,release=0
 
@@ -221,31 +239,35 @@ export function setupServiceDrop(section,reduced,sounds){
    return {art,extra:true,start,top,size,rotation:Math.round(Math.sin(i*1.82)*27),delay:i%pitches.length*waveGap}
   })
   placeStickers(paths,floor,size)
-  moveStickers(paths,release,frame?1:release,1280)
+  moveStickers(paths,release,frame?1:release,1150,reduced.matches)
  }
  function settle(value){
   cancelAnimationFrame(frame)
   frame=0
   release=value
+  replay.hidden=!value
   moveStickers(paths,value,value)
  }
  function update(){
   const floor=line.getBoundingClientRect()
   if(!floor.width||floor.top>=innerHeight)return settle(0)
-  if(reduced.matches||floor.bottom<=0||document.hidden)return settle(1)
+  if(document.hidden)return settle(0)
+  if(floor.bottom<=0)return settle(1)
   if(frame||release===1)return
   if(!paths.length)measure()
-  moveStickers(paths,0,1,1280)
+  moveStickers(paths,0,1,1150,reduced.matches)
   sounds.prepareSound()
   const start=performance.now()
   function tick(now){
    const previous=release
-   release=unit((now-start)/1280)
+   release=unit((now-start)/1150)
    impacts(line,sounds,pitches,previous,release)
    frame=release<1?requestAnimationFrame(tick):0
+   if(!frame)replay.hidden=false
   }
   frame=requestAnimationFrame(tick)
  }
+ replay.onclick=()=>{settle(0);update()}
  const resize=new ResizeObserver(measure)
  resize.observe(section)
  resize.observe(finish)
