@@ -73,23 +73,50 @@ export function setupGame(panel,reduced){
   }
   show()
  }
- // A physical keyboard can play directly after scrolling. Keep focus where
- // the visitor put it and never open a software keyboard on scroll.
+ // The prompt reaches the viewport well before the middle of the keyboard.
+ // Observe the paper for focus, and also check it synchronously on the first key.
+ const header=document.querySelector('header')
+ const desktop=matchMedia('(pointer:fine)')
  const inView=()=>{
-  const rect=panel.getBoundingClientRect()
-  return rect.height>0 && rect.top+rect.height/2>document.querySelector('header').offsetHeight &&
-   rect.top+rect.height/2<innerHeight
+  const rect=paper.getBoundingClientRect()
+  return rect.height>0&&rect.bottom>header.offsetHeight&&rect.top<innerHeight
  }
- new IntersectionObserver(()=>{
-  if(document.activeElement===field&&!inView())field.blur()
- },{threshold:[0,.5]}).observe(panel)
+ function blocked(target){
+  if(document.querySelector('dialog[open],#gumIntro'))return true
+  if(target===field)return false
+  // The sticky chat can retain focus long after it has scrolled away.
+  if(target.id==='question'&&target.getBoundingClientRect().bottom<=header.offsetHeight)return false
+  return target.isContentEditable||target.closest('input,textarea,select,[role=textbox],[role=dialog]')
+ }
+ function activate(){
+  if(state==='ready')start()
+  // Touch screens should only raise the software keyboard after a tap.
+  if(document.activeElement===field)return
+  if(desktop.matches)field.focus({preventScroll:true})
+  else if(document.activeElement.id==='question')document.activeElement.blur()
+ }
+ let visibility
+ function observePaper(){
+  visibility?.disconnect()
+  visibility=new IntersectionObserver(()=>{
+   if(!inView()){
+    if(document.activeElement===field)field.blur()
+    return
+   }
+   if(!blocked(document.activeElement))activate()
+  },{rootMargin:'-'+header.offsetHeight+'px 0px 0px 0px'})
+  visibility.observe(paper)
+ }
+ new ResizeObserver(observePaper).observe(header)
  document.addEventListener('keydown',e=>{
-  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.repeat||
-   !/^[a-z]$/i.test(e.key)||e.target.isContentEditable||
-   e.target.closest('input,textarea,select,[role=textbox],dialog,[role=dialog]')||
-   document.querySelector('dialog[open]')||!inView())return
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return
+  const restart=e.key==='Enter'&&state!=='playing'&&!e.target.closest('button,a')
+  if((!restart&&!/^[a-z]$/i.test(e.key))||!inView()||blocked(e.target))return
+  // Consume physical keys once. Software keyboards can still use oninput.
   e.preventDefault()
-  field.focus({preventScroll:true})
+  if(e.repeat)return
+  if(restart){start();return}
+  activate()
   accept(e.key.toLowerCase())
  })
  field.onfocus=()=>{if(state==='ready')start();else show()}
@@ -104,9 +131,7 @@ export function setupGame(panel,reduced){
  }
  field.onkeydown=e=>{
   if(!inView()){field.blur();return}
-  if(e.repeat&&/^[a-z]$/i.test(e.key))e.preventDefault()
   if(e.key==='Escape')field.blur()
-  if(e.key==='Enter'&&state!=='playing'){e.preventDefault();start()}
  }
  field.oninput=()=>{
   const letters=field.value.toLowerCase()

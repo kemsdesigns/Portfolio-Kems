@@ -1,5 +1,5 @@
 import {decal,print} from './stickers.js?v=explore1'
-import {setupGame} from './typing.js?v=press7'
+import {setupGame} from './typing.js?v=keys3'
 
 // Each mark goes through the same die-cut, bevel and halftone as the hero.
 const disc='M62 10a48 48 0 1 0 .01 0Z'

@@ -1,5 +1,5 @@
-import {experience} from './about.js?v=press7'
-import {stories} from './pages.js?v=press7'
+import {experience} from './about.js?v=keys3'
+import {stories} from './pages.js?v=keys3'
 
 // Local portfolio answers. No question is sent to a server or persisted.
 function answer(question,projects){
