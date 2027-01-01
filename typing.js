@@ -118,7 +118,7 @@ export function setupGame(panel,reduced){
   return rect.height>0&&rect.bottom>header.offsetHeight&&rect.top<innerHeight
  }
  function blocked(target){
-  if(document.querySelector('dialog[open],#gumIntro'))return true
+  if(document.querySelector('dialog[open],#slingIntro'))return true
   if(target===field)return false
   // The sticky chat can retain focus long after it has scrolled away.
   if(target.id==='question'&&target.getBoundingClientRect().bottom<=header.offsetHeight)return false
