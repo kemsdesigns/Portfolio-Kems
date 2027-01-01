@@ -2,7 +2,7 @@ import {withLogos} from './tools.js'
 const email='estheromosehin05@gmail.com'
 const xProfile='https://x.com/kemsdesigns'
 const mail='mailto:'+email+'?subject=Hello%20Esther'
-const portrait='<img class="contactPortrait" alt="" src="assets/kemi.jpeg">'
+const portrait='<img class="contactPortrait" alt="" src="assets/kemi-small.jpeg">'
 const social=name=>`<svg aria-hidden="true" class="contactLogo"><use href="assets/social.svg?v=solidX#${name}"/></svg>`
 const envelope='<svg aria-hidden="true" viewBox="0 0 32 26"><rect x="1" y="2" width="30" height="22" rx="4" fill="currentColor" stroke="none"/><path d="M1 5 16 15 31 5" stroke="var(--seal)" stroke-width="2.4"/></svg>'
 const gamepad='<svg aria-hidden="true" viewBox="0 0 32 32"><path d="M9 7h14c4 0 5 6 6 15 .4 4-3.4 5-6 2l-3-4h-8l-3 4c-2.6 3-6.4 2-6-2C4 13 5 7 9 7Z"/><path d="M8 14h6m-3-3v6"/><g fill="currentColor" stroke="none"><circle cx="20" cy="15" r="1.4"/><circle cx="23.5" cy="12" r="1.4"/></g></svg>'
@@ -24,15 +24,15 @@ export function contactCards(icon){
    <a class="contactCard instagramCard" href="https://www.instagram.com/kemsdesigns/" target="_blank" rel="noopener" aria-label="Instagram">
     <span class="cardHead">${profile('Instagram')}<span class="appMark">${social('instagram')}</span></span>
     <span class="photoRow" aria-hidden="true">
-     <span><img src="assets/explore/login1.jpg" alt=""></span>
-     <span><img src="assets/Scent-Studio-II.webp" alt=""></span>
-     <span><img src="assets/Carry-On-Blue.webp" alt=""></span>
+     <span><img src="assets/grid/explore-login1.webp" alt=""></span>
+     <span><img src="assets/grid/Scent-Studio-II.webp" alt=""></span>
+     <span><img src="assets/grid/Carry-On-Blue.webp" alt=""></span>
     </span>
     ${action('Instagram')}
    </a>
    <a class="contactCard playCard" href="#play" aria-label="Let’s play the typing game">
     <span class="cardHead"><span class="contactIdentity"><span>No typos allowed<span>Typing game</span></span></span><span class="appMark">${gamepad}</span></span>
-    <span class="playPreview"><img src="assets/typewriter.png?v=candy2" loading="lazy" alt=""></span>
+    <span class="playPreview"><img src="assets/grid/study-typewriter.webp" loading="lazy" alt=""></span>
     ${action('Let’s play')}
    </a>
   </div>`

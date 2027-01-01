@@ -1,3 +1,4 @@
+import {gridImage,prepareImages} from './grid-media.js?v=1'
 export function posterRow(icon,graphics){
  const images=graphics.flatMap(p=>p.images.map((src,i)=>({src,alt:p.captions[i],ratio:p.ratio,brand:p.brand,credit:p.credit})))
  return `<section id="graphics" aria-labelledby="graphics-title">
@@ -9,7 +10,7 @@ export function posterRow(icon,graphics){
    <div class="posterWindow">
     <div class="posterTrack">
      ${images.map(({alt,src,ratio,brand,credit})=>`<button style="--ratio:${ratio}" type="button" aria-haspopup="dialog" aria-label="Open ${brand} graphic — ${alt}">
-      <img src="${src}" alt="${alt}" loading="lazy">
+      ${gridImage(src,alt)}
       <span class="posterCaption">${brand} <span>${credit||alt}</span></span>
      </button>`).join('')}
     </div>
@@ -19,6 +20,7 @@ export function posterRow(icon,graphics){
 }
 
 export function setupPosters(section,open){
+ prepareImages(section)
  const pin=section.querySelector('.posterPin')
  const viewport=section.querySelector('.posterWindow')
  const track=viewport.firstElementChild
@@ -44,7 +46,7 @@ export function setupPosters(section,open){
   paint()
  }
  cards.forEach(card=>{
-  card.onclick=()=>open(card.querySelector('img').getAttribute('src'))
+  card.onclick=()=>open(card.querySelector('img').dataset.original)
   card.onfocus=()=>{
    if(!card.matches(':focus-visible'))return
    const x=Math.max(0,Math.min(travel,card.offsetLeft+(card.clientWidth-viewport.clientWidth)/2))

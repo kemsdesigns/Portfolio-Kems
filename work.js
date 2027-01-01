@@ -1,3 +1,4 @@
+import {gridImage,prepareImages} from './grid-media.js?v=1'
 import {decal} from './stickers.js?v=explore1'
 // Pair each dashboard with a supporting task from the same product.
 const covers={
@@ -54,7 +55,7 @@ const covers={
 function projectCover(id,first){
  const {phone,main,screens,accents,palette,layout='desktop'}=covers[id]
  const theme=palette.map((color,i)=>'--tone'+i+':'+color).join(';')
- const picture=name=>`<img src="assets/${name.includes('.')?name:name+'.webp'}" alt="" loading="${first?'eager':'lazy'}" decoding="async">`
+ const picture=name=>gridImage('assets/'+(name.includes('.')?name:name+'.webp'),'',first)
  const art=screens
   ?screens.map(src=>`<div class="coverScreen device">${picture(src)}</div>`).join('')
   :`<div class="coverScreen handset"><div class="glass">${picture(phone)}</div></div>
@@ -66,6 +67,7 @@ function projectCover(id,first){
 }
 
 export function setupCoverMotion(root){
+ prepareImages(root.querySelector('.projectStrip'))
  const motion=matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)')
  for(const art of root.querySelectorAll('.projectArt')){
   const [start,end]=art.querySelectorAll('.coverIcon')

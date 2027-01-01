@@ -52,7 +52,7 @@ export function about(icon){
    <h3>What I’m looking for</h3><p>I’d love to work with teams where I can follow a product from the first conversation to the finished interface, designing and writing code along the way.</p>
    <h3>Things I love</h3><p>Typography, making tiny games and finding just the right rhythm for an interaction.</p>
   </div>
-  <div class="print"><img src="assets/kemi.jpeg" alt="Esther Omosehin Oluwakemi"></div>
+  <div class="print"><img src="assets/grid/study-kemi.webp" data-original="assets/kemi.jpeg" alt="Esther Omosehin Oluwakemi"></div>
  </div>
  <section aria-labelledby="experienceTitle"><h2 id="experienceTitle">Experience</h2>
   ${experience.map(([company,role,description])=>`<div class="job"><h3>${companyLink(company)}</h3><div><strong>${role}</strong><p>${withLogos(description)}</p></div></div>`).join('')}

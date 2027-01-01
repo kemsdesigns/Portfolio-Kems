@@ -1,11 +1,11 @@
 import {divider} from './divider.js?v=loops1'
 import {closing,setupClosing} from './closing.js?v=touch4'
 import {setupSections} from './sections.js?v=touch4'
-import {setupGallery} from './gallery.js?v=candy2'
-import {interlude,setupReading,setupServiceDrop} from './interlude.js?v=touch4'
+import {setupGallery} from './gallery.js?v=media1'
+import {interlude,setupReading,setupServiceDrop} from './interlude.js?v=media1'
 import {encore} from './encore.js?v=press7'
-import {companyLink} from './about.js?v=touch4'
-import {render,projects,stories,disposeChapters} from './pages.js?v=touch4'
+import {companyLink} from './about.js?v=media1'
+import {render,projects,stories,disposeChapters} from './pages.js?v=media1'
 const $=s=>document.querySelector(s)
 const paths={arrow:'M5 19 19 5M5 5h14v14',right:'M3 12h18m-7-7 7 7-7 7',menu:'M3 8h18M3 16h18',down:'M12 3v18m-7-7 7 7 7-7',download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',pause:'M8 5v14m8-14v14',play:'M6 4v16l13-8z'}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
@@ -14,14 +14,18 @@ const landing=$('#landing'),page=$('#page'),menu=$('#menu'),box=$('#lightbox')
 const sectionLinks=[...document.querySelectorAll('nav a,.contact')]
 import {stickers} from './stickers.js?v=explore1'
 import {splitView} from './split.js?v=touch4'
-import {setupChat} from './ask.js?v=touch4'
-import {projectStrip,setupCoverMotion} from './work.js?v=touch5'
+import {setupChat} from './ask.js?v=media1'
+import {projectStrip,setupCoverMotion} from './work.js?v=media1'
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 // Retry interrupted local or network transfers without blocking the rest of the page.
 document.addEventListener('error',e=>{
  const image=e.target
  if(!(image instanceof HTMLImageElement))return
+ if(image.dataset.original&&image.getAttribute('src')!==image.dataset.original){
+  image.src=image.dataset.original
+  return
+ }
  const count=Number(image.dataset.attempt||0)
  if(count>=2)return
  image.dataset.attempt=count+1

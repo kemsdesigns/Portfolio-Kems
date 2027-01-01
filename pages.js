@@ -1,6 +1,6 @@
 import {scrubIndex} from './sections.js?v=touch4'
-import {about} from './about.js?v=touch4'
-import {contact,setupContact} from './contact.js?v=candy2'
+import {about} from './about.js?v=media1'
+import {contact,setupContact} from './contact.js?v=media1'
 import {rallyGallery,connectRally} from './rally.js'
 import {campaign,showGraphic} from './nexa.js?v=nexa16'
 export const stories=await fetch('stories.json?v=press7',{cache:'no-cache'}).then(r=>r.json())
@@ -104,10 +104,19 @@ Object.assign(screenSizes,{
  'mobile/marketing-campaigns.png':[780,1688], 'mobile/marketing-budget.png':[780,1688],
  'mobile/segment':[780,1688], 'mobile/proofpage':[780,1688]
 })
+// Keep the 4K–9K originals for the full-size viewer. The article only
+// needs a screen-sized image and the original aspect ratio for layout.
+const articleCopies=new Set([
+ 'gopaddi/event-workspace.png','gopaddi/event-details.png','gopaddi/email-dashboard.png',
+ 'screens/ticket-prices','screens/checkout','screens/match-questions','screens/check-in','screens/wayfind'
+])
 function img(file,title){
  const [w,h]=screenSizes[file]||[]
  const size=w?`width="${w}" height="${h}"`:''
- return `<img loading="lazy" ${size} src="assets/${file.includes('.')?file:file+'.webp'}" alt="${title}">`
+ const original='assets/'+(file.includes('.')?file:file+'.webp')
+ const copy=articleCopies.has(file)
+ const src=copy?'assets/grid/study-'+file.split('/').pop().replace('.png','')+'.webp':original
+ return `<img loading="lazy" decoding="async" ${size} src="${src}" ${copy?`data-original="${original}"`:''} alt="${title}">`
 }
 const lead=(title,desc='')=>'<div class="lead"><h1>'+title+'</h1>'+(desc?'<p>'+desc+'</p>':'')+'</div>'
 export function cover(id){
@@ -364,6 +373,11 @@ export function render(page,id,slug,icon){
  if(id==='playground')toy()
  page.onclick=e=>{const print=e.target.closest('[data-print]');if(print)return showGraphic(Number(print.dataset.print));const btn=e.target.closest('[data-img]');if(!btn)return;const b=document.querySelector('#lightbox');const picture=btn.querySelector('img').cloneNode()
  picture.loading='eager'
+ if(picture.dataset.original){
+  const full=new Image()
+  full.src=picture.dataset.original
+  full.decode().then(()=>{if(picture.isConnected)picture.src=full.src}).catch(()=>{})
+ }
  const view=document.createElement('div')
  view.className='screenView'
  const zoom=document.createElement('button')
