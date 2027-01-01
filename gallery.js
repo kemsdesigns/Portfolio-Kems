@@ -1,7 +1,6 @@
 import {gridImage,prepareImages} from './grid-media.js?v=phone2'
 import {divider} from './divider.js?v=loops1'
 import {posterRow,setupPosters} from './poster-row.js?v=phone2'
-import {landingPages} from './landing-pages.js'
 import {artwork} from './gallery-data.js?v=candy2'
 import {decal,inlineStickers} from './stickers.js?v=explore1'
 import {drops} from './drop-art.js'
@@ -11,8 +10,6 @@ const serviceStickers=[...drops,...inlineStickers].map(svg=>svg.replaceAll('deca
 
 const projects=artwork.filter(({posted})=>posted>='2025-07-01'&&posted<'2027-01-01')
 const graphics=projects.filter(p=>p.category==='Graphics')
-const socialRow={id:'graphics',heading:'Social media designs',items:graphics}
-const webRow={id:'landing-pages',heading:'Landing pages',items:landingPages}
 const studies=projects.filter(p=>p.category!=='Graphics')
 const categories=['All','Motion','Mobile']
 export function gallery(icon){
@@ -30,9 +27,7 @@ export function gallery(icon){
    </div>
   </div>
   ${divider('exploreLine')}
-  ${posterRow(icon,socialRow)}
-  ${divider('graphicsLine')}
-  ${posterRow(icon,webRow)}
+  ${posterRow(icon,graphics)}
   <dialog class="artViewer" aria-labelledby="pieceTitle">
    <div class="viewerTop"><div aria-live="polite"><strong id="pieceTitle"></strong><small></small></div>
     <button aria-label="Close artwork" autofocus>×</button></div>
@@ -86,7 +81,7 @@ export function setupGallery(section,reduced){
  function prepareNext(){
   if(!visible.size||[...visible].some(v=>v.readyState<3&&!v.ended))return
   const last=[...grid.querySelectorAll('video')].filter(v=>visible.has(v)).at(-1)
-  warm(last?.closest('.piece')?.nextElementSibling?.querySelector('video'))
+  warm(last?.closest('.piece').nextElementSibling?.querySelector('video'))
  }
  const approach=new IntersectionObserver(([entry])=>{
   if(entry.isIntersecting&&!visible.size)warm(entry.target)
@@ -145,33 +140,6 @@ export function setupGallery(section,reduced){
  }
  section.addEventListener('touchend',retry,{passive:true})
  section.addEventListener('click',retry)
- function preview(container,video){
-  const movie=document.createElement('video')
-  movie.muted=movie.defaultMuted=movie.loop=movie.playsInline=true
-  movie.preload='none'
-  movie.onplaying=()=>{
-   movie.classList.add('started')
-   if(visible.has(movie))prepareNext()
-  }
-  movie.onended=()=>{movie.dataset.played='yes'}
-  movie.onerror=()=>{
-   movie.classList.remove('started')
-   if(movie.getAttribute('src')?.startsWith('assets/grid/')){
-    movie.src=video
-    sync(movie)
-   }
-  }
-  movie.dataset.file=video
-  movie.setAttribute('aria-hidden','true')
-  container.append(movie)
-  return movie
- }
- function observeMovie(movie,first=false){
-  previews.observe(movie)
-  nearby.observe(movie)
-  if(first)approach.observe(movie)
- }
- const pageMovies=[]
  function render(reset=false){
   previews.disconnect()
   nearby.disconnect()
@@ -179,7 +147,6 @@ export function setupGallery(section,reduced){
   stopImages?.()
   grid.querySelectorAll('video').forEach(release)
   visible.clear()
-  pageMovies.forEach(movie=>observeMovie(movie))
   grid.replaceChildren()
   for(const [n,project] of filtered.entries()){
    const {title,description,category,images,video}=project
@@ -195,8 +162,27 @@ export function setupGallery(section,reduced){
    button.querySelector('.pieceTitle').textContent=title
    button.querySelector('.pieceLabel').textContent=description
    if(video){
-    const movie=preview(button.querySelector('.pieceImage'),video)
-    observeMovie(movie,n===0)
+    const movie=document.createElement('video')
+    movie.muted=movie.defaultMuted=movie.loop=movie.playsInline=true
+    movie.preload='none'
+    movie.onplaying=()=>{
+     movie.classList.add('started')
+     if(visible.has(movie))prepareNext()
+    }
+    movie.onended=()=>{movie.dataset.played='yes'}
+    movie.onerror=()=>{
+     movie.classList.remove('started')
+     if(movie.getAttribute('src')?.startsWith('assets/grid/')){
+      movie.src=video
+      sync(movie)
+     }
+    }
+    movie.dataset.file=video
+    movie.setAttribute('aria-hidden','true')
+    button.querySelector('.pieceImage').append(movie)
+    previews.observe(movie)
+    nearby.observe(movie)
+    if(n===0)approach.observe(movie)
    }
    button.onclick=()=>open(filtered,n,0)
    grid.append(button)
@@ -212,28 +198,20 @@ export function setupGallery(section,reduced){
   refresh()
   display()
  }
- for(const {id,items} of [socialRow,webRow]){
-  const row=section.querySelector('#'+id)
-  for(const card of row.querySelectorAll('.posterTrack button')){
-   const {video}=items[card.dataset.item]
-   if(video)pageMovies.push(preview(card,video))
-  }
-  setupPosters(row,(index,image)=>open(items,index,image))
- }
+ setupPosters(section.querySelector('#graphics'),src=>{
+  const index=graphics.findIndex(p=>p.images.includes(src))
+  open(graphics,index,graphics[index].images.indexOf(src))
+ })
  function display(){
-  const {title,description,sources,images,video,category,posted,brand,credit,captions,fullPage}=album[selected]
+  const {title,description,sources,images,video,category,posted,brand,credit,captions}=album[selected]
   viewer.querySelector('strong').textContent=captions?.[frame]||title
   viewer.querySelector('small').textContent=[brand||description||category,credit,description?'':posted.slice(0,4),category!=='Graphics'&&images.length>1?`Image ${frame+1} of ${images.length}`:''].filter(Boolean).join(' · ')
   const media=document.createElement(video?'video':'img')
   release(stage.querySelector('video'))
-  stage.classList.remove('enlarged')
-  stage.classList.toggle('webPage',album===landingPages)
-  stage.classList.toggle('fullPage',!!fullPage)
   stage.replaceChildren(media)
-  stage.scrollTo(0,0)
   if(video){
    media.controls=media.playsInline=media.loop=media.muted=true
-   media.poster=images[frame]
+   media.poster=grid.querySelectorAll('.pieceImage img')[selected].src
    media.setAttribute('aria-label',title)
    media.src=video
    media.onerror=()=>{
@@ -244,24 +222,8 @@ export function setupGallery(section,reduced){
    media.play().catch(()=>{})
   }else{
    media.alt=title
-   if(album===landingPages){
-    media.tabIndex=0
-    media.setAttribute('role','button')
-    media.setAttribute('aria-label','Zoom '+title)
-    media.setAttribute('aria-pressed','false')
-    media.onclick=e=>{
-     const x=e.offsetX/media.clientWidth||.5,y=e.offsetY/media.clientHeight||.5
-     const enlarged=stage.classList.toggle('enlarged')
-     media.setAttribute('aria-pressed',enlarged)
-     stage.scrollTo(x*media.clientWidth-stage.clientWidth/2,y*media.clientHeight-stage.clientHeight/2)
-    }
-    media.onkeydown=e=>{
-     if(e.key==='Enter'||e.key===' '){e.preventDefault();media.click()}
-    }
-   }
    const src=images[frame]
-   const cover=album[selected].cover||src
-   const thumb=[...section.querySelectorAll('img[data-original]')].find(img=>img.dataset.original===cover)
+   const thumb=[...section.querySelectorAll('img[data-original]')].find(img=>img.dataset.original===src)
    if(thumb)media.src=thumb.currentSrc||thumb.src
    const full=new Image()
    full.src=src
@@ -276,7 +238,7 @@ export function setupGallery(section,reduced){
    a.textContent=source+' ↗'
    links.append(a)
   }
-  if(!links.children.length&&video)links.textContent='Motion study'
+  if(!links.children.length&&category!=='Graphics')links.textContent='Motion study'
  }
  function step(by){
   frame+=by

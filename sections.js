@@ -7,7 +7,7 @@ export function setupSections(home,split){
  ))
  const entries=[
   ['/','Home'],['work','Work'],
-  ['why','Why me?'],['explorations','Explorations'],['graphics','Social media'],['landing-pages','Landing pages'],
+  ['why','Why me?'],['explorations','Explorations'],['graphics','Social media'],
   ['services','Working with me'],['kind-words','Kind words'],['dream-teams','Where I’d love to work'],['play','Typing game'],['encore','Design tunnel']
  ]
  const nav=document.createElement('nav')
@@ -40,7 +40,7 @@ export function setupSections(home,split){
   track()
  }
  const observer=new ResizeObserver(measure)
- for(const el of [home,header,home.querySelector('#journey'),...home.querySelectorAll('.posterRow')])observer.observe(el)
+ for(const el of [home,header,home.querySelector('#journey'),home.querySelector('#graphics')])observer.observe(el)
  function top(key){
   measure()
   // Direct cover URLs still work, while every case study shares the Work marker.

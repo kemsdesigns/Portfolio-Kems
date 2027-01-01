@@ -81,7 +81,7 @@
  .collaborate p{gap:12px}
 }
 
-#landing .posterRow{
+#landing #graphics{
  width:100vw;margin-left:calc(50% - 50vw);padding:0;
  height:calc(100svh - var(--header) + var(--travel,0px))
 }
@@ -91,7 +91,7 @@
  background:radial-gradient(circle, color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1.35px) center/20px 20px
 }
 .posterHeader{width:min(90vw,1480px);margin-inline:auto;display:flex;gap:18px;align-items:center}
-#landing .posterHeader h2{font:500 clamp(21px,1.85vw,32px)/1.1 Aeonik;color:var(--ink);letter-spacing:-.035em}
+#landing #graphics-title{font:500 clamp(21px,1.85vw,32px)/1.1 Aeonik;color:var(--ink);letter-spacing:-.035em}
 #landing .posterHeader .pill{margin-left:auto;height:40px;padding:0 18px;font-size:15px;gap:8px}
 .posterWindow{overflow:hidden;padding:20px 0;margin:-20px 0;scrollbar-width:none}
 .posterTrack{
@@ -106,38 +106,22 @@
  text-align:left;font-size:clamp(13px,1.1vw,17px);line-height:1.3;letter-spacing:-.02em;font-weight:500
 }
 .posterCaption span{font-weight:400;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#landing-pages .posterTrack button{
- height:min(34vw,56svh,635px);align-self:center;min-width:0
-}
-#landing-pages .posterTrack :is(img,video){
- position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:top center;border-radius:inherit
-}
-#landing-pages .posterTrack video{pointer-events:none;opacity:0}
-#landing-pages .posterTrack video.started{opacity:1}
-.artStage.fullPage{overflow:auto;overscroll-behavior:contain}
-.artStage.fullPage img{height:auto;max-height:none}
-.artStage.webPage:not(.fullPage){height:auto}
-.artStage.webPage:not(.fullPage) :is(img,video){height:auto;max-height:min(70dvh,calc(94dvh - 162px))}
-.artStage.webPage img{cursor:zoom-in}
-.artStage.webPage.enlarged{height:auto;max-height:min(70dvh,calc(94dvh - 162px));overflow:auto;overscroll-behavior:contain}
-.artStage.webPage.enlarged img{width:180%;max-width:none;max-height:none;height:auto;cursor:zoom-out}
 .posterTrack img{display:block;border-radius:inherit;width:100%;height:100%;object-fit:contain}
 @media(prefers-reduced-motion:no-preference) and (hover:hover){
  .posterTrack button{transition:transform .36s var(--ease),box-shadow .36s}
  .posterTrack button:is(:hover,:focus-visible){transform:scale(1.04);z-index:1;box-shadow:0 12px 28px #0003}
 }
 @media(max-width:760px),(pointer:coarse),(prefers-reduced-motion:reduce),(max-height:480px){
- #landing .posterRow{height:auto;padding:clamp(26px,5svh,62px) 0 0}
+ #landing #graphics{height:auto;padding:clamp(26px,5svh,62px) 0 0}
  .posterPin{position:static;height:auto;padding-block:32px}
  .posterWindow{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:5vw}
- #landing-pages .posterTrack button{height:min(49vw,58svh,535px)}
  .posterTrack button{scroll-snap-align:center;height:min(80vw,63svh,540px)}
 }
 @media(max-width:580px){
  .posterHeader{gap:clamp(5px,2vw,9px)}
  .posterCaption{display:grid;gap:2px}
  .posterTrack button{margin-bottom:52px}
- #landing .posterHeader h2{font-size:clamp(18px,4.5vw,22px)}
+ #landing #graphics-title{font-size:clamp(18px,4.5vw,22px)}
  #landing .posterHeader .pill{height:34px;font-size:12px;padding:0 11px;gap:4px}
  .posterHeader svg{width:14px;height:14px}
 }
