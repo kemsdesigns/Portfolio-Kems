@@ -1,7 +1,7 @@
 import {divider} from './divider.js?v=loops1'
 import {closing,setupClosing} from './closing.js?v=phone2'
 import {setupSections} from './sections.js?v=loop11'
-import {setupGallery} from './gallery.js?v=phone3'
+import {setupGallery} from './gallery.js?v=web1'
 import {interlude,setupReading,setupServiceDrop} from './interlude.js?v=loop11'
 import {encore} from './encore.js?v=loop11'
 import {companyLink} from './about.js?v=phone2'
@@ -82,7 +82,7 @@ setupCoverMotion(landing)
 const sounds=interactions(landing,box,reduced)
 setupReading($('#why'),reduced,sounds)
 setupServiceDrop($('#services'),reduced,sounds)
-setupGallery($('#explorations'),reduced)
+const selectGallery=setupGallery($('#explorations'),reduced)
 setupClosing(landing,reduced)
 const sections=setupSections(landing,split)
 setupChat($('.ask'),projects)
@@ -126,7 +126,8 @@ function route(initial=false){
   active(id);render(page,id,slug,icon);window.scrollTo(0,0)
   $('#content').focus({preventScroll:true})
  }else{
-  const key=hash.slice(1)
+  const key=hash.startsWith('#explorations/')?'explorations':hash.slice(1)
+  if(key==='explorations')selectGallery(id)
   window.dispatchEvent(new Event('resize'))
   const top=sections.top(key)
   if(wasInside&&history.state?.fromHome!=null)window.scrollTo(0,history.state.fromHome)
@@ -160,7 +161,7 @@ route(true)
 window.dispatchEvent(new Event('portfolio-ready'))
 
 // A late font swap can change the combined height of the project summaries.
-if(location.hash.startsWith('#cover-')||['#why','#explorations','#graphics','#services','#kind-words','#dream-teams','#play','#encore'].includes(location.hash)){
+if(location.hash.startsWith('#explorations/')||location.hash.startsWith('#cover-')||['#why','#explorations','#graphics','#services','#kind-words','#dream-teams','#play','#encore'].includes(location.hash)){
  const at=scrollY,hash=location.hash
  document.fonts.ready.then(()=>{
   if(location.hash===hash&&Math.abs(at-scrollY)<2)route(true)

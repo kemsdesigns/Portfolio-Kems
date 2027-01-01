@@ -1,30 +1,30 @@
 import {gridImage,prepareImages} from './grid-media.js?v=phone2'
 import {divider} from './divider.js?v=loops1'
 import {posterRow,setupPosters} from './poster-row.js?v=phone2'
-import {artwork} from './gallery-data.js?v=candy2'
+import {artwork} from './gallery-data.js?v=web1'
 import {decal,inlineStickers} from './stickers.js?v=explore1'
 import {drops} from './drop-art.js'
 
 // Each SVG needs its own local IDs for the halftone, clip path and bevel.
 const serviceStickers=[...drops,...inlineStickers].map(svg=>svg.replaceAll('decal-','decal-service-')).join('')
 
-const projects=artwork.filter(({posted})=>posted>='2025-07-01'&&posted<'2027-01-01')
+const projects=artwork.filter(({posted})=>posted>='2025-07-01')
 const graphics=projects.filter(p=>p.category==='Graphics')
 const studies=projects.filter(p=>p.category!=='Graphics')
-const categories=['All','Motion','Mobile']
+const categories=['All','Motion','Web','Mobile']
 export function gallery(icon){
  return `<section id="explorations" aria-labelledby="explore-title">
   <div class="galleryHeading">
    <h2 id="explore-title">My <em>explorations</em></h2>
-   <div><p>I use small projects to try out ideas. Watch a bookshelf come to life, play a round of Type Rift or make a beat in Mood Drum.</p>
+   <div><p>I experiment with motion, websites and tiny games. Take a tour of Rally’s 3D office, flip through a book or make a beat in Mood Drum.</p>
     <a class="pill dark" href="#/contact">Start a project ${icon('arrow')}</a>
    </div>
   </div>
   <div class="collection">
-   <div class="artGrid"></div>
    <div class="galleryDock" role="group" aria-label="Filter explorations">
     ${categories.map(name=>`<button aria-pressed="${name==='All'}">${name}</button>`).join('')}
    </div>
+   <div class="artGrid"></div>
   </div>
   ${divider('exploreLine')}
   ${posterRow(icon,graphics)}
@@ -188,7 +188,7 @@ export function setupGallery(section,reduced){
    grid.append(button)
   }
   stopImages=prepareImages(grid)
-  if(reset)grid.scrollIntoView({block:'start',behavior:'instant'})
+  if(reset)dock.parentElement.scrollIntoView({block:'start',behavior:'instant'})
  }
  function open(list,index,image){
   album=list
@@ -208,6 +208,7 @@ export function setupGallery(section,reduced){
   viewer.querySelector('small').textContent=[brand||description||category,credit,description?'':posted.slice(0,4),category!=='Graphics'&&images.length>1?`Image ${frame+1} of ${images.length}`:''].filter(Boolean).join(' · ')
   const media=document.createElement(video?'video':'img')
   release(stage.querySelector('video'))
+  stage.classList.toggle('webPage',category==='Web'&&album[selected].previewRatio==='8/5')
   stage.replaceChildren(media)
   if(video){
    media.controls=media.playsInline=media.loop=media.muted=true
@@ -238,7 +239,7 @@ export function setupGallery(section,reduced){
    a.textContent=source+' ↗'
    links.append(a)
   }
-  if(!links.children.length&&category!=='Graphics')links.textContent='Motion study'
+  if(!links.children.length&&category!=='Graphics')links.textContent=category==='Web'?'Landing page':'Motion study'
  }
  function step(by){
   frame+=by
@@ -260,13 +261,24 @@ export function setupGallery(section,reduced){
    step(e.key==='ArrowRight'?1:-1)
   }
  }
- for(const button of dock.querySelectorAll('button')){
+ const buttons=[...dock.querySelectorAll('button')]
+ function select(key,reset=false){
+  const type=categories.find(name=>name.toLowerCase()===key)||'All'
+  const current=buttons.find(button=>button.textContent===type)
+  if(grid.childElementCount&&current.getAttribute('aria-pressed')==='true')return
+  filtered=type==='All'?studies:studies.filter(p=>p.category===type)
+  // Browser games and the mascot animation also belong in Web.
+  if(type==='Web')filtered.push(...studies.filter(p=>p.web))
+  for(const option of buttons)option.setAttribute('aria-pressed',option===current)
+  render(reset)
+ }
+ for(const button of buttons){
   button.onclick=()=>{
-   const type=button.textContent
-   filtered=studies.filter(p=>type==='All'||p.category===type)
-   for(const option of dock.querySelectorAll('button'))option.setAttribute('aria-pressed',option===button)
-   render(true)
+   const key=button.textContent.toLowerCase()
+   history.replaceState(history.state,'',key==='all'?'#explorations':'#explorations/'+key)
+   select(key,true)
   }
  }
- render()
+ select(location.hash.startsWith('#explorations/')?location.hash.split('/')[1]:'all')
+ return select
 }

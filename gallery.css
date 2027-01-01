@@ -13,8 +13,9 @@
  font-size:clamp(17px,1.5vw,21px);line-height:1.48;letter-spacing:-.018em;color:var(--mute);margin:0 0 1em
 }
 :is(.galleryHeading,.collaborate) .pill.dark{width:fit-content;padding:0 20px;gap:12px;font-size:16px}
+.collection{scroll-margin-top:calc(var(--header) + 12px)}
 .artGrid{
- scroll-margin-top:calc(var(--header) + 24px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
  gap:clamp(32px,4vw,64px) clamp(16px,2vw,32px)
 }
 .piece{display:flex;flex-direction:column;min-width:0;text-align:left;gap:6px}
@@ -30,8 +31,8 @@
 .pieceImage video.started{opacity:1}
 .piece:is(:focus-visible,:hover){color:var(--reading-ink)}
 .galleryDock{
- position:sticky;bottom:max(20px,env(safe-area-inset-bottom));z-index:4;
- margin:26px auto 0;display:flex;width:max-content;max-width:100%;padding:5px;
+ position:sticky;top:calc(var(--header) + 12px);z-index:4;
+ margin:0 auto 22px;display:flex;width:max-content;max-width:100%;padding:5px;
  border:1px solid var(--line);border-radius:50px;background:color-mix(in srgb,var(--surface) 87%,transparent);
  backdrop-filter:blur(20px);box-shadow:0 8px 24px #0002
 }
@@ -53,6 +54,7 @@
 .viewerTop small{color:var(--mute);display:block;font-size:14px;line-height:1.35;margin-top:3px}
 .viewerTop button{font:300 28px/1 Aeonik}
 .artStage{height:min(70dvh,calc(94dvh - 162px));margin:14px 0}
+.artStage.webPage{width:100%;height:auto;aspect-ratio:8/5;max-height:calc(94dvh - 162px)}
 .artStage :is(img,video){width:100%;height:100%;object-fit:contain;display:block}
 .originals{justify-content:center;flex-wrap:wrap;font-size:15px;color:var(--mute)}
 .originals a:hover{color:var(--reading-ink)}
