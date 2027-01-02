@@ -22,7 +22,7 @@
 .pieceLabel{color:var(--mute);font-size:clamp(15px,1.2vw,18px);line-height:1.42;letter-spacing:-.012em;text-wrap:pretty}
 .pieceTitle{font-size:clamp(18px,1.8vw,28px);font-weight:500;letter-spacing:-.035em;line-height:1.2}
 .pieceImage{
- display:block;position:relative;aspect-ratio:var(--preview-ratio,4/3);width:100%;overflow:hidden;
+ display:block;position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;
  margin-bottom:clamp(6px,1vw,12px);border-radius:clamp(16px,1.8vw,28px);background:var(--backdrop)
 }
 .pieceImage :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:contain}

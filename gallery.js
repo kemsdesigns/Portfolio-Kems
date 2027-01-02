@@ -148,7 +148,6 @@ export function setupGallery(section,reduced){
    button.className='piece'
    button.setAttribute('aria-haspopup','dialog')
    button.style.setProperty('--backdrop',project.background)
-   if(project.previewRatio)button.style.setProperty('--preview-ratio',project.previewRatio)
    button.dataset.category=category
    button.innerHTML=`<span class="pieceImage">${gridImage(images[0],'',openingWeb&&n<2,n>=2)}</span>
     <span class="pieceTitle"></span>

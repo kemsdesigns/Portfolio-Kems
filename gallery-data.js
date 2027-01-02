@@ -51,7 +51,7 @@ export const artwork=[
   motion('Mood Drum','Tap a pattern on the grid to loop a beat.','2026-04-26','motion/mood-drum','#131118',{'Try Mood Drum':'https://mood-drum.vercel.app/'}),
   motion('Crane Flight','Guide a crane through neon gates.','2026-05-03','motion/crane-flight','#0a0816',{'View code':'https://github.com/kemsdesigns/crane-flight'}),
   {title:'Whack-a-Mole',description:'Beat the clock to unlock the next level.',posted:'2026-05-12',category:'Game',images:['assets/whack.webp'],background:'#cd803f',sources:{'Play game':'https://whack-a-mole-bay.vercel.app/'}},
- ].map(project=>({...project,previewRatio:'16/9',web:true})),
+ ].map(project=>({...project,web:true})),
  landing('Koffi','An illustrated coffee shop for people who brew at home.','landings/koffi','#07563f'),
  shot('Team chat','Share files and reply in threads.','Web','2026-03-06','27155532-Chat-UI-Web'),
  post('Illustrated sign-in','A portrait fills the screen as you sign in.','Mobile','2026-05-29','2060420911539404972','login1.jpg login2.jpg login3.jpg','#0e0e0e'),
